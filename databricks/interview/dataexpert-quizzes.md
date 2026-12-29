@@ -4,7 +4,7 @@ domain: databricks
 type: interview
 level: basic
 source: "dataexpert.io"
-tags: [practice, quiz, lakehouse, compute, delta-lake]
+tags: [practice, quiz, lakehouse, compute, delta-lake, time-travel]
 lang: en
 ---
 
@@ -151,5 +151,98 @@ A, C and D. D is the lesson's analogy ("two doors, same table"): the way in chan
 <details><summary>Answer</summary>
 
 A, B and D. History lasts as long as the files do, and `VACUUM` decides how long that is: it isn't a backup.
+
+</details>
+
+## Time travel and open table formats (chapter 4)
+
+**11. In the 3 p.m. DELETE scenario, why does the orders table look empty even though the Parquet files still exist?** (single choice)
+
+- A. The storage system hides the files when a DELETE runs, making them invisible to all queries
+- B. The Delta log marks all four data files as removed in the latest version, so they are excluded from the table snapshot
+- C. The DELETE physically overwrites each Parquet file with an empty file
+- D. A query always ignores files older than the most recent hour
+
+<details><summary>Answer</summary>
+
+B. The DELETE writes "remove" entries to the log; the files stay on disk. The storage knows nothing about tables, and Parquet files are never edited.
+
+</details>
+
+**12. What does a "version" of a Delta table represent?** (single choice)
+
+- A. The sum of all table sizes across all historical states
+- B. Only the new files added in the most recent write
+- C. A snapshot: the list of data files that counted as the table at one commit
+- D. A full physical copy of all Parquet files in a separate folder
+
+<details><summary>Answer</summary>
+
+C. A version results from replaying the log up to a commit. All versions share the same Parquet files; nothing is copied, which is why time travel is cheap.
+
+</details>
+
+**13. Which statements about using time travel on a Delta table are true?** (select all that apply)
+
+- A. `SELECT * FROM orders VERSION AS OF 1` replays the log only up to version 1
+- B. `SELECT * FROM orders VERSION AS OF 1` changes the current table state back to version 1
+- C. `RESTORE TABLE orders TO VERSION AS OF 1` writes a new commit that adds back the appropriate files
+- D. Both the version 1 and version 2 states remain available in history after a RESTORE
+
+<details><summary>Answer</summary>
+
+A, C and D. B is false: reading an old version changes nothing. D is true because RESTORE adds a version (3); the DELETE (2) stays in the history.
+
+</details>
+
+**14. Why does the lesson describe time travel as "not a backup"?** (single choice)
+
+- A. Because time travel automatically compresses old data into a single backup file
+- B. Because historical versions depend on old data files that maintenance like VACUUM can physically delete
+- C. Because it requires a separate backup cluster to work
+- D. Because it only supports reading the latest version of the table
+
+<details><summary>Answer</summary>
+
+B. Once VACUUM deletes the files, `VERSION AS OF` and `RESTORE` fail. D is the opposite of time travel's purpose.
+
+</details>
+
+**15. What is the role of VACUUM in Delta, and how does its default behavior affect time travel?** (single choice)
+
+- A. VACUUM rewrites Parquet files to shrink them and therefore extends the time travel window
+- B. VACUUM deletes removed files but by default spares those removed in the last 7 days, limiting how long you can time travel
+- C. VACUUM archives all historical files indefinitely, so time travel always works
+- D. VACUUM only updates the Delta log and never touches data files
+
+<details><summary>Answer</summary>
+
+B. A confuses VACUUM with OPTIMIZE (which compacts files). Summary: DELETE touches the log, OPTIMIZE rewrites files, VACUUM deletes files.
+
+</details>
+
+**16. How do Iceberg and Hudi compare to Delta in table structure and cleanup behavior, according to the lesson?** (select all that apply)
+
+- A. On Iceberg, nothing is cleaned until someone explicitly expires old snapshots
+- B. All three typically use Parquet data files with an additional metadata layer beside them
+- C. Delta uses a flat log of commits, Iceberg uses metadata files and manifests, and Hudi uses a timeline of instants
+- D. On Hudi, the cleaner keeps the last 10 commits by default, which can remove old files sooner than Iceberg
+
+<details><summary>Answer</summary>
+
+All four. Cleanup is time-based in Delta, manual in Iceberg and commit-count-based in Hudi.
+
+</details>
+
+**17. Which statements about what a "table" really is in these open table formats are true?** (select all that apply)
+
+- A. You choose the time travel window knowing that keeping old files has a storage cost
+- B. A table is just the current set of Parquet files in a folder; history is not part of the model
+- C. A table is the history you keep, represented in plain files plus a metadata or log layer
+- D. Every old version corresponds to specific data files that must remain on disk for time travel to work
+
+<details><summary>Answer</summary>
+
+A, C and D. B is the idea the chapter refutes from the start.
 
 </details>
