@@ -3,16 +3,16 @@ title: "Spark SQL and how queries run"
 domain: spark
 type: concept
 level: intermediate
-source: "dataexpert.io (chapter 5)"
+source: "dataexpert.io (chapter 6)"
 tags: [spark-sql, catalyst, logical-plan, physical-plan, explain, aqe]
 lang: en
 ---
 
 **English** | [Español](spark-sql-and-how-queries-run.es.md)
 
-# Spark SQL and how queries run (chapter 5)
+# Spark SQL and how queries run (chapter 6)
 
-Source: dataexpert.io, chapter 5, lesson [Spark SQL and How Queries Run](https://learn.dataexpert.io/lesson/sparksqlandhowqueriesrun-a2154?view=read).
+Source: dataexpert.io, chapter 6, lesson [Spark SQL and How Queries Run](https://learn.dataexpert.io/lesson/sparksqlandhowqueriesrun-a2154?view=read).
 
 Spark never runs your SQL or DataFrame text: it runs the plan the optimizer builds from it. That's why a slow query is fixed by reading the plan, not by rewriting the syntax.
 

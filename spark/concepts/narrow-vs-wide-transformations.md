@@ -58,3 +58,7 @@ Ask yourself: does this operation need to bring together rows that may live in d
 ## Transformations vs actions
 
 Actions are not a third kind of transformation. Transformations (`filter`, `groupBy`, etc.) describe the plan and return another DataFrame. Actions (`collect`, `count`, `show`, `take`, `write`) execute it and return a result or write data.
+
+## Related
+
+- Course view (dataexpert.io, chapter 7): [PySpark DataFrames: lazy transformations and actions](pyspark-lazy-transformations-and-actions.md)

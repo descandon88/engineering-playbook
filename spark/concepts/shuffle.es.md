@@ -61,3 +61,7 @@ En un `groupBy("pais")`, Spark no puede sumar Uruguay hasta que todas las filas 
 | Evitar `repartition` u `orderBy` innecesarios | Se elimina un shuffle completo |
 | Ajustar `spark.sql.shuffle.partitions` (por defecto 200) | Particiones de tamaño razonable |
 | AQE (Adaptive Query Execution) | Ajusta particiones y joins en tiempo de ejecución; activo por defecto en Databricks |
+
+## Relacionado
+
+- Visión del curso (dataexpert.io, capítulo 7): [DataFrames de PySpark: transformaciones lazy y acciones](pyspark-lazy-transformations-and-actions.es.md)

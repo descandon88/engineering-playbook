@@ -246,7 +246,7 @@ A, C y D. B es la idea que el capítulo desmiente desde el principio.
 
 </details>
 
-## Spark SQL y cómo se ejecutan las consultas (capítulo 5)
+## Spark SQL y cómo se ejecutan las consultas (capítulo 6)
 
 Preguntas de las secciones "Check yourself" de la lección.
 
@@ -286,5 +286,184 @@ C. Catalyst no puede leer Python arbitrario, así que no se aplican el predicate
 <details><summary>Respuesta</summary>
 
 B. El plan físico se elige con tamaños estimados (estadísticas). Una estimación errónea pierde el broadcast; AQE todavía puede corregirlo en ejecución con los tamaños reales.
+
+</details>
+
+Preguntas del quiz:
+
+**21. ¿Por qué reescribir la consulta SQL lenta como código de DataFrame no la hizo más rápida?** (una correcta)
+
+- A. Porque el código de DataFrame desactiva todas las optimizaciones de Catalyst
+- B. Porque Spark solo puede optimizar consultas escritas en SQL
+- C. Porque tanto SQL como el código de DataFrame se convierten en el mismo plan lógico
+- D. Porque Spark ejecuta el texto SQL directamente y el código de DataFrame de forma indirecta
+
+<details><summary>Respuesta</summary>
+
+C. Ninguno se ejecuta directamente: los dos se convierten en el mismo plan lógico, y Catalyst lo optimiza sin importar la API. Lo que bloquea a Catalyst es el código opaco, como una UDF, no los DataFrames.
+
+</details>
+
+**22. ¿Cuál es el rol principal del plan lógico en el procesamiento de consultas de Spark?** (una correcta)
+
+- A. Controlar qué nodo worker ejecuta cada tarea
+- B. Elegir la estrategia exacta de join y la cantidad de shuffles
+- C. Describir qué resultado querés sin especificar cómo calcularlo
+- D. Parsear el texto SQL en tokens y nodos de sintaxis
+
+<details><summary>Respuesta</summary>
+
+C. El plan lógico es el "qué". B es tarea del plan físico (el "cómo"), D ocurre antes (el parseo) y A ocurre en la ejecución.
+
+</details>
+
+**23. ¿Cuáles son responsabilidades de la SparkSession y el catálogo cuando se envía una consulta?** (varias correctas)
+
+- A. Parsear el texto SQL en un árbol de pasos
+- B. Verificar que las tablas y columnas referenciadas existan
+- C. Unir SQL, la API de DataFrame y el acceso al catálogo en un solo punto de entrada
+- D. Elegir entre broadcast join y sort-merge join
+
+<details><summary>Respuesta</summary>
+
+A, B y C. D se decide después, en el plan físico, según los tamaños estimados.
+
+</details>
+
+**24. ¿Cómo afecta al rendimiento empujar un filtro simple de columna (no una UDF de Python) hasta el lector de archivos?** (una correcta)
+
+- A. Desactiva las optimizaciones de column pruning
+- B. Obliga a Spark a leer todas las filas antes de filtrar
+- C. Permite que el lector de archivos descarte filas temprano y se lean menos datos
+- D. Convierte un inner join en un outer join
+
+<details><summary>Respuesta</summary>
+
+C. B describe el caso de la UDF de Python. El pushdown reduce filas y el pruning reduce columnas; se complementan.
+
+</details>
+
+**25. ¿Por qué un filtro escrito como UDF de Python puede impedir ciertas optimizaciones de Catalyst sobre la tabla customers?** (una correcta)
+
+- A. Porque las UDF de Python convierten los inner joins en cross joins
+- B. Porque las UDF de Python siempre fuerzan un broadcast join
+- C. Porque las UDF de Python podan automáticamente las columnas no usadas
+- D. Porque Catalyst no puede traducir una UDF de Python a un filtro que el lector de archivos entienda
+
+<details><summary>Respuesta</summary>
+
+D. Una UDF es una caja negra: no se puede bajar debajo del join ni pasar al lector, así que se leen todas las filas completas.
+
+</details>
+
+**26. Según la lección, ¿qué afirmaciones sobre broadcast join y sort-merge join son verdaderas?** (varias correctas)
+
+- A. Se prefiere broadcast cuando la tabla chica está por debajo de un umbral (unos 10 MB por defecto)
+- B. Los sort-merge joins nunca necesitan shuffles si las tablas no están ordenadas
+- C. Los sort-merge joins suelen implicar dos shuffles, uno por cada lado del join
+- D. Los broadcast joins copian la tabla chica a cada executor y la grande no se mueve
+
+<details><summary>Respuesta</summary>
+
+A, C y D. B está al revés: justamente porque las tablas no están ordenadas, hay que shufflear y ordenar los dos lados.
+
+</details>
+
+**27. ¿Qué podés aprender llamando a `explain("extended")` sobre un DataFrame o una consulta SQL?** (varias correctas)
+
+- A. Si el plan físico eligió broadcast join o sort-merge join
+- B. El plan lógico que Catalyst optimizó a partir de tu código
+- C. La forma exacta del plan físico final después de que terminó la ejecución adaptativa, incluso antes de correr la consulta
+- D. Dónde ocurren los exchanges (shuffles) en el plan físico
+
+<details><summary>Respuesta</summary>
+
+A, B y D. C es imposible: AQE ajusta el plan durante la ejecución, así que antes de correr solo ves el plan inicial (`isFinalPlan=false`).
+
+</details>
+
+## DataFrames de PySpark: transformaciones lazy y acciones (capítulo 7)
+
+Preguntas de las secciones "Check yourself" de la lección.
+
+**28. Escribís `df.filter(...).select(...).groupBy(...).count()` y las cuatro líneas responden al instante sin mostrar nada. ¿Qué hizo Spark hasta ahora?** (una correcta)
+
+- A. Ejecutó filter y select, pero dejó en cola groupBy y count
+- B. Ya ejecutó las cuatro operaciones, solo que sin imprimir resultados
+- C. Registró un plan; todavía no leyó ni procesó ninguna fila
+- D. Arrancó un job en segundo plano que va a terminar antes de que llames a `show()`
+
+<details><summary>Respuesta</summary>
+
+C. Las transformaciones solo agregan líneas al plan. No se ejecuta nada hasta que una acción lo dispara.
+
+</details>
+
+**29. ¿Cuál de estas operaciones NO necesita mover datos entre particiones?** (una correcta)
+
+- A. `groupBy("customer_id").count()`
+- B. Un join por `customer_id`
+- C. `select("customer_id", "amount")`
+- D. Un join combinado con un groupBy
+
+<details><summary>Respuesta</summary>
+
+C. `select` es narrow: cada partición trabaja con sus propias filas. Los joins y el groupBy son wide y hacen shuffle.
+
+</details>
+
+**30. En la Spark UI, una task del stage posterior al shuffle tarda 10 veces más que las otras 199 y tiene un shuffle read mucho mayor. ¿Qué indica, lo más probable?** (una correcta)
+
+- A. Una falla de hardware en ese executor
+- B. Data skew: una clave concentra una parte desproporcionada de las filas
+- C. La lista de tasks está incompleta y Spark fusionó tasks mal
+- D. Variación normal: los tiempos de las tasks no dicen nada por sí solos
+
+<details><summary>Respuesta</summary>
+
+B. Un shuffle read mucho mayor en una sola task significa que una clave concentra los datos, así que un "cocinero" hace la mayor parte del trabajo.
+
+</details>
+
+## Volumes y gobierno de datos no estructurados (capítulo 9)
+
+Preguntas de las secciones "Check yourself" de la lección.
+
+**31. Un volume de reclamos tiene 40.000 PDFs, 1.000 de ellos historias clínicas. Los analistas necesitan los otros 39.000. ¿Qué hacés?** (una correcta)
+
+- A. Dar READ VOLUME sobre todo el volume, porque 39.000 de 40.000 archivos se pueden compartir
+- B. Dar USE SCHEMA a los analistas para que naveguen lo que necesiten
+- C. Mover los 1.000 PDFs médicos a otro volume y dar READ VOLUME solo sobre el volume que no los incluye
+- D. Agregar un filtro por fila al permiso del volume para que solo vean archivos no médicos
+
+<details><summary>Respuesta</summary>
+
+C. Un permiso sobre un volume cubre todos sus archivos; no hay un candado más fino. La solución es estructural: volumes separados. D no existe para volumes.
+
+</details>
+
+**32. Un compañero propone guardar los bytes de los PDFs en una columna binaria de la tabla claims_fields para tener todo en un lugar. ¿Cuál es el problema?** (una correcta)
+
+- A. Las columnas binarias no se pueden consultar con SELECT
+- B. Los documentos pasan a existir dos veces, los sensibles quedan detrás de un segundo candado fácil de olvidar, y las herramientas que abren archivos no pueden leer una fila por ruta
+- C. Las tablas Delta no admiten datos binarios
+- D. Rompería el lineage entre la tabla y el volume
+
+<details><summary>Respuesta</summary>
+
+B. Las filas que consultás van en una tabla; los archivos que abrís van en un volume.
+
+</details>
+
+**33. Una revisión de seguridad pide saber cuáles de los 1.000 PDFs médicos abrió anoche la herramienta de un proveedor tras recibir una credencial temporal. ¿Qué te puede decir `system.access.audit`?** (una correcta)
+
+- A. Los nombres exactos de los archivos que abrió dentro del volume
+- B. Solo que se le entregó al proveedor una credencial temporal para el volume médico, no qué archivos leyó
+- C. Nada, porque el acceso de herramientas externas no se registra
+- D. El historial de consultas por fila de cada reclamo accedido
+
+<details><summary>Respuesta</summary>
+
+B. El log de auditoría es a nivel volume: prueba a quién se le entregó una llave, no qué archivos se abrieron.
 
 </details>

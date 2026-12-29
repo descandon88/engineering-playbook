@@ -54,3 +54,7 @@ Para comparar dos cosas se reinicia el cronómetro con un nuevo `t0` antes de ca
 | `write` | Escribe a archivos o tablas | Guardar resultados grandes |
 
 El riesgo de `collect()` es traer millones de filas a la memoria de una sola máquina: el driver se queda sin memoria y el job falla.
+
+## Relacionado
+
+- Visión del curso (dataexpert.io, capítulo 7): [DataFrames de PySpark: transformaciones lazy y acciones](pyspark-lazy-transformations-and-actions.es.md)

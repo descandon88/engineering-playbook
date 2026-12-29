@@ -3,16 +3,16 @@ title: "Spark SQL y cómo se ejecutan las consultas"
 domain: spark
 type: concept
 level: intermedio
-source: "dataexpert.io (capítulo 5)"
+source: "dataexpert.io (capítulo 6)"
 tags: [spark-sql, catalyst, plan-logico, plan-fisico, explain, aqe]
 lang: es
 ---
 
 [English](spark-sql-and-how-queries-run.md) | **Español**
 
-# Spark SQL y cómo se ejecutan las consultas (capítulo 5)
+# Spark SQL y cómo se ejecutan las consultas (capítulo 6)
 
-Fuente: dataexpert.io, capítulo 5, lección [Spark SQL and How Queries Run](https://learn.dataexpert.io/lesson/sparksqlandhowqueriesrun-a2154?view=read).
+Fuente: dataexpert.io, capítulo 6, lección [Spark SQL and How Queries Run](https://learn.dataexpert.io/lesson/sparksqlandhowqueriesrun-a2154?view=read).
 
 Spark nunca ejecuta tu texto SQL ni tu código de DataFrame: ejecuta el plan que el optimizador arma a partir de él. Por eso una consulta lenta se arregla leyendo el plan, no reescribiendo la sintaxis.
 

@@ -54,3 +54,7 @@ To compare two things, reset the stopwatch with a new `t0` before each one. In t
 | `write` | Writes to files or tables | Save large results |
 
 The risk of `collect()` is pulling millions of rows into a single machine's memory: the driver runs out of memory and the job fails.
+
+## Related
+
+- Course view (dataexpert.io, chapter 7): [PySpark DataFrames: lazy transformations and actions](pyspark-lazy-transformations-and-actions.md)

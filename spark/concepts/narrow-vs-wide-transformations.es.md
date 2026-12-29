@@ -58,3 +58,7 @@ Preguntate: ¿esta operación necesita juntar filas que pueden estar en particio
 ## Transformaciones vs acciones
 
 Las acciones no son un tercer tipo de transformación. Las transformaciones (`filter`, `groupBy`, etc.) describen el plan y devuelven otro DataFrame. Las acciones (`collect`, `count`, `show`, `take`, `write`) lo ejecutan y devuelven un resultado o escriben datos.
+
+## Relacionado
+
+- Visión del curso (dataexpert.io, capítulo 7): [DataFrames de PySpark: transformaciones lazy y acciones](pyspark-lazy-transformations-and-actions.es.md)

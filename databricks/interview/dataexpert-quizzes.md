@@ -247,7 +247,7 @@ A, C and D. B is the idea the chapter refutes from the start.
 
 </details>
 
-## Spark SQL and how queries run (chapter 5)
+## Spark SQL and how queries run (chapter 6)
 
 Questions from the lesson's "Check yourself" sections.
 
@@ -287,5 +287,184 @@ C. Catalyst can't read arbitrary Python, so predicate pushdown and file-reader p
 <details><summary>Answer</summary>
 
 B. The physical plan is chosen from estimated sizes (statistics). A wrong estimate loses the broadcast; AQE may still fix it at runtime with real sizes.
+
+</details>
+
+Quiz questions:
+
+**21. Why did rewriting the slow SQL query as DataFrame code not make it any faster?** (single choice)
+
+- A. Because DataFrame code disables all Catalyst optimizations
+- B. Because Spark can only optimize queries written in SQL
+- C. Because both SQL and DataFrame code are turned into the same logical plan
+- D. Because Spark executes SQL text directly but DataFrame code indirectly
+
+<details><summary>Answer</summary>
+
+C. Neither is run directly: both become the same logical plan, and Catalyst optimizes it regardless of the API. What blocks Catalyst is opaque code such as a UDF, not DataFrames.
+
+</details>
+
+**22. What is the main role of the logical plan in Spark's query processing?** (single choice)
+
+- A. To control which worker node runs which task
+- B. To choose the exact join strategy and number of shuffles
+- C. To describe what result you want without specifying how to compute it
+- D. To parse SQL text into tokens and syntax nodes
+
+<details><summary>Answer</summary>
+
+C. The logical plan is the "what". B is the physical plan's job (the "how"), D happens before it (parsing) and A happens at execution.
+
+</details>
+
+**23. Which are responsibilities of the SparkSession and catalog when a query is submitted?** (select all that apply)
+
+- A. Parsing SQL text into a tree of steps
+- B. Checking whether referenced tables and columns exist
+- C. Combining SQL, the DataFrame API and catalog access in one entry point
+- D. Choosing between broadcast join and sort-merge join
+
+<details><summary>Answer</summary>
+
+A, B and C. D is decided later, by the physical plan, based on estimated sizes.
+
+</details>
+
+**24. How does pushing a simple column filter (not a Python UDF) down to the file reader affect performance?** (single choice)
+
+- A. It disables column pruning optimizations
+- B. It forces Spark to read all rows before filtering
+- C. It allows the file reader to drop rows early, reducing data read
+- D. It changes an inner join into an outer join
+
+<details><summary>Answer</summary>
+
+C. B describes the Python UDF case. Pushdown reduces rows and pruning reduces columns; they complement each other.
+
+</details>
+
+**25. Why can a filter expressed as a Python UDF prevent certain Catalyst optimizations on the customers table?** (single choice)
+
+- A. Because Python UDFs convert inner joins into cross joins
+- B. Because Python UDFs always force a broadcast join
+- C. Because Python UDFs automatically prune unused columns
+- D. Because Catalyst cannot express a Python UDF as a filter the file reader understands
+
+<details><summary>Answer</summary>
+
+D. A UDF is a black box: it can't be pushed below the join or into the reader, so every row is read in full.
+
+</details>
+
+**26. Which statements about broadcast joins and sort-merge joins are true according to the lesson?** (select all that apply)
+
+- A. Broadcast joins are preferred when the smaller table is under a size threshold (about 10 MB by default)
+- B. Sort-merge joins never require shuffles if tables are unsorted
+- C. Sort-merge joins typically involve two shuffles, one for each side of the join
+- D. Broadcast joins copy a small table to every executor so the big table does not move
+
+<details><summary>Answer</summary>
+
+A, C and D. B is backwards: unsorted tables are exactly why both sides are shuffled and sorted.
+
+</details>
+
+**27. What can you learn by calling `explain("extended")` on a DataFrame or SQL query?** (select all that apply)
+
+- A. Whether the physical plan chose a broadcast join or a sort-merge join
+- B. The logical plan that Catalyst optimized from your code
+- C. The exact final physical plan shape after adaptive execution has finished, even before running the query
+- D. Where exchanges (shuffles) occur in the physical plan
+
+<details><summary>Answer</summary>
+
+A, B and D. C is impossible: AQE adjusts the plan during execution, so before running you only see the initial plan (`isFinalPlan=false`).
+
+</details>
+
+## PySpark DataFrames: lazy transformations and actions (chapter 7)
+
+Questions from the lesson's "Check yourself" sections.
+
+**28. You write `df.filter(...).select(...).groupBy(...).count()` and the four lines return instantly with no output. What has Spark actually done so far?** (single choice)
+
+- A. Executed filter and select, but queued groupBy and count
+- B. Executed all four operations already, just without printing results
+- C. Recorded a plan; no rows have been read or processed yet
+- D. Started a background job that will finish before `show()` is called
+
+<details><summary>Answer</summary>
+
+C. Transformations only add lines to the plan. Nothing runs until an action fires it.
+
+</details>
+
+**29. Which of these operations will NOT require data to move between partitions?** (single choice)
+
+- A. `groupBy("customer_id").count()`
+- B. A join on `customer_id`
+- C. `select("customer_id", "amount")`
+- D. A join combined with a groupBy
+
+<details><summary>Answer</summary>
+
+C. `select` is narrow: each partition works on its own rows. Joins and groupBy are wide and shuffle.
+
+</details>
+
+**30. In the Spark UI, one task in the post-shuffle stage runs 10x longer than the other 199 and shows a much larger shuffle read. What does this most likely indicate?** (single choice)
+
+- A. A hardware failure on that executor
+- B. Data skew: one key holds a disproportionate share of the rows
+- C. The task list is incomplete and Spark merged tasks incorrectly
+- D. Normal variance: task times aren't informative on their own
+
+<details><summary>Answer</summary>
+
+B. A much larger shuffle read on one task means one key concentrates the data, so one "cook" does most of the work.
+
+</details>
+
+## Volumes and unstructured data governance (chapter 9)
+
+Questions from the lesson's "Check yourself" sections.
+
+**31. A claims volume has 40,000 PDFs, 1,000 of them medical records. Analysts need the other 39,000. What should you do?** (single choice)
+
+- A. Grant READ VOLUME on the whole volume, since 39,000 of 40,000 files are fine to share
+- B. Grant USE SCHEMA to analysts so they can browse everything they need
+- C. Move the 1,000 medical PDFs into a separate volume and grant READ VOLUME only on the volume that excludes them
+- D. Add a row-level filter to the volume grant so analysts only see non-medical files
+
+<details><summary>Answer</summary>
+
+C. A volume grant covers every file inside it; there is no finer lock. The fix is structural: separate volumes. D doesn't exist for volumes.
+
+</details>
+
+**32. A teammate proposes storing the raw PDF bytes in a binary column of the claims_fields table so everything lives in one place. What's the problem?** (single choice)
+
+- A. Binary columns can't be queried with SELECT at all
+- B. The documents now exist twice, the sensitive ones sit behind a second, easy-to-forget lock, and file-opening tools can't read a row by path
+- C. Delta tables don't support binary data types
+- D. It would break lineage between the table and the volume
+
+<details><summary>Answer</summary>
+
+B. Rows you query go in a table; files you open go in a volume.
+
+</details>
+
+**33. A security review asks which of the 1,000 medical PDFs a vendor's tool opened last night after receiving a temporary credential. What can `system.access.audit` tell you?** (single choice)
+
+- A. The exact filenames the vendor's tool opened inside the volume
+- B. Only that a temporary credential to the medical volume was issued to the vendor, not which files were read
+- C. Nothing, since external tool access isn't logged
+- D. The row-level query history for every claim accessed
+
+<details><summary>Answer</summary>
+
+B. The audit log is volume-level: it proves who was handed a key, not which files were opened.
 
 </details>
