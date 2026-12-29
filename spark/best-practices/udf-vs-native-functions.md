@@ -1,19 +1,22 @@
 ---
-title: "UDF de Python y when()"
+title: "Python UDFs and when()"
 domain: spark
 type: best-practice
-level: intermedio
+level: intermediate
 source: "claude"
 tags: [udf, pandas-udf, when, performance]
+lang: en
 ---
 
-# UDF de Python y when()
+**English** | [Español](udf-vs-native-functions.es.md)
 
-Una UDF (*User Defined Function*) aplica una función de Python a cada fila. Es lenta porque cada fila sale de la JVM hacia un proceso Python y vuelve, y Catalyst no puede optimizarla. Las funciones nativas como `when()` resuelven la mayoría de los casos sin ese costo.
+# Python UDFs and when()
 
-> **Diagrama:** when() se queda en la JVM; una UDF de Python va y vuelve. _Pendiente de redibujar en Mermaid._
+A UDF (*User Defined Function*) applies a Python function to each row. It is slow because every row leaves the JVM for a Python process and comes back, and Catalyst can't optimize it. Native functions like `when()` handle most cases without that cost.
 
-## UDF de Python
+> **Diagram:** when() stays in the JVM; a Python UDF makes a round trip. _Pending: redraw in Mermaid._
+
+## Python UDF
 
 ```python
 from pyspark.sql.functions import udf, col
@@ -30,19 +33,19 @@ def clasificar_borough(b):
 df.withColumn("zona_tipo", clasificar_borough(col("Borough")))
 ```
 
-- El tipo de retorno es obligatorio. Si la función devuelve otro tipo, Spark pone `null` sin dar error.
-- Los nulos de entrada los tiene que manejar la función.
-- En `explain()` aparece como `BatchEvalPython`.
+- The return type is required. If the function returns a different type, Spark silently puts `null`.
+- The function has to handle null inputs itself.
+- In `explain()` it shows up as `BatchEvalPython`.
 
-Tres costos la hacen lenta:
+Three costs make it slow:
 
-1. **Serialización:** cada fila se convierte al pasar de la JVM a Python y al volver.
-2. **Fila por fila:** Python procesa de a una fila, sin vectorizar.
-3. **Caja negra:** Catalyst no ve su lógica, así que no puede empujar filtros a través de ella ni generar código compilado (*whole-stage codegen*).
+1. **Serialization:** each row is converted on the way from the JVM to Python and back.
+2. **Row by row:** Python processes one row at a time, with no vectorization.
+3. **Black box:** Catalyst can't see its logic, so it can't push filters through it or generate compiled code (*whole-stage codegen*).
 
 ## when() / otherwise()
 
-`when` es el `CASE WHEN` de SQL: una expresión nativa que corre en la JVM y Catalyst optimiza.
+`when` is SQL's `CASE WHEN`: a native expression that runs in the JVM and that Catalyst optimizes.
 
 ```python
 from pyspark.sql.functions import when, col
@@ -55,24 +58,24 @@ df.withColumn(
 )
 ```
 
-- Se evalúa en orden, como `if / elif / else`. La primera condición verdadera gana.
-- Sin `.otherwise()`, las filas que no cumplen ninguna condición quedan en `null`.
-- En `explain()` aparece como un `CASE WHEN` dentro de un `Project`, sin Python.
+- It is evaluated in order, like `if / elif / else`. The first true condition wins.
+- Without `.otherwise()`, rows that match no condition become `null`.
+- In `explain()` it shows up as a `CASE WHEN` inside a `Project`, with no Python involved.
 
-|  | `when()` | UDF de Python |
+|  | `when()` | Python UDF |
 | --- | --- | --- |
-| Dónde corre | JVM | Proceso Python aparte |
-| Optimización de Catalyst | Sí | No, es una caja negra |
-| Velocidad | Rápida | Lenta, a menudo varias veces más |
-| Nulos | Predecibles | Los maneja la función |
-| Uso | Condiciones, clasificaciones, reglas | Lógica imposible con funciones nativas |
+| Where it runs | JVM | Separate Python process |
+| Catalyst optimization | Yes | No, it is a black box |
+| Speed | Fast | Slow, often several times slower |
+| Nulls | Predictable | Handled by the function |
+| Use for | Conditions, classifications, rules | Logic impossible with native functions |
 
-## Orden de preferencia
+## Order of preference
 
-1. Funciones nativas de `pyspark.sql.functions` (`when`, `upper`, `regexp_replace`, `split`, fechas).
-2. Expresiones SQL con `expr("...")`.
-3. **Pandas UDF** (`@pandas_udf`): procesa lotes como `pandas.Series` con Apache Arrow, mucho más rápida que una UDF común.
-4. UDF común, como último recurso.
+1. Native functions from `pyspark.sql.functions` (`when`, `upper`, `regexp_replace`, `split`, dates).
+2. SQL expressions with `expr("...")`.
+3. **Pandas UDF** (`@pandas_udf`): processes batches as `pandas.Series` with Apache Arrow, much faster than a regular UDF.
+4. Regular UDF, as a last resort.
 
 ```python
 import pandas as pd
@@ -83,6 +86,6 @@ def millas_a_km(millas: pd.Series) -> pd.Series:
     return millas * 1.609
 ```
 
-Este ejemplo solo muestra la sintaxis: en la práctica se resuelve nativo con `col("trip_distance") * 1.609`.
+This example only shows the syntax: in practice it is solved natively with `col("trip_distance") * 1.609`.
 
-Pregunta típica de entrevista: ¿por qué evitarías una UDF? Por la serialización entre JVM y Python, el procesamiento fila por fila y porque Catalyst no puede optimizarla.
+Typical interview question: why would you avoid a UDF? Because of JVM–Python serialization, row-by-row processing, and because Catalyst can't optimize it.

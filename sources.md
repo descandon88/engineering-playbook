@@ -1,8 +1,10 @@
-# Fuentes
+**English** | [Español](sources.es.md)
 
-| Fuente | Qué aporta | Secciones |
+# Sources
+
+| Source | What it provides | Notes |
 | --- | --- | --- |
-| [dataexpert.io](https://learn.dataexpert.io) (Mastering Databricks) | Lecciones y quizzes del curso | Lakehouse, Tipos de compute, Mezclar Python y SQL, Prácticas |
-| [Capítulo 3: Delta Lake Fundamentals](https://learn.dataexpert.io/lesson/deltalakefundamentalsyourfirstdeltatable-79b02?view=read) | Ledger, atomicidad, versiones, time travel, VACUUM | Delta Lake: fundamentos |
-| [Capítulo 4: Time Travel and Open Table Formats](https://learn.dataexpert.io/lesson/timetravelandopentableformats-1eb3a?view=read) | Entradas remove, leer vs. RESTORE, VACUUM, Delta vs. Iceberg vs. Hudi | Time travel y formatos de tabla abiertos |
-| Explicaciones de Claude | Conceptos de Spark a partir de los ejercicios de código; conviene contrastarlos con la documentación oficial de Spark y Databricks | Shuffle a rollup y cube, Glosario |
+| [dataexpert.io](https://learn.dataexpert.io) (Mastering Databricks) | Course lessons and quizzes | Lakehouse, compute types, Python and SQL in notebooks, practice |
+| [Chapter 3: Delta Lake Fundamentals](https://learn.dataexpert.io/lesson/deltalakefundamentalsyourfirstdeltatable-79b02?view=read) | Ledger, atomicity, versions, time travel, VACUUM | Delta Lake: fundamentals |
+| [Chapter 4: Time Travel and Open Table Formats](https://learn.dataexpert.io/lesson/timetravelandopentableformats-1eb3a?view=read) | Remove entries, reading vs. RESTORE, VACUUM, Delta vs. Iceberg vs. Hudi | Time travel and open table formats |
+| Explanations by Claude | Spark concepts based on code exercises; worth checking against the official Spark and Databricks documentation | Shuffle through rollup and cube, glossary |

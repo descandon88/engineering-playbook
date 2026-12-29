@@ -1,43 +1,46 @@
 ---
-title: "Transformaciones narrow y wide"
+title: "Narrow and wide transformations"
 domain: spark
 type: concept
-level: básico
+level: basic
 source: "claude"
-tags: [transformaciones, shuffle, stages]
+tags: [transformations, shuffle, stages]
+lang: en
 ---
 
-# Transformaciones narrow y wide
+**English** | [Español](narrow-vs-wide-transformations.es.md)
 
-Hay dos tipos de transformaciones, y se distinguen por de qué particiones necesita datos cada partición del resultado. Las narrow trabajan sobre una sola partición y no hacen shuffle. Las wide necesitan datos de muchas particiones y sí lo hacen.
+# Narrow and wide transformations
 
-- **Narrow (estrecha):** cada partición de salida depende de una sola partición de entrada (relación 1 a 1). Cada fila se resuelve sola.
-- **Wide (ancha):** cada partición de salida recibe datos de varias particiones de entrada (muchos a muchos). Requiere shuffle y abre un stage nuevo.
+There are two kinds of transformations, distinguished by which partitions each output partition needs data from. Narrow transformations work on a single partition and don't shuffle. Wide transformations need data from many partitions and do.
 
-> **Diagrama:** Las wide cruzan datos entre particiones y por eso hacen shuffle. _Pendiente de redibujar en Mermaid._
+- **Narrow:** each output partition depends on a single input partition (one to one). Each row is resolved on its own.
+- **Wide:** each output partition receives data from several input partitions (many to many). It requires a shuffle and starts a new stage.
 
-| Narrow (sin shuffle) | Wide (con shuffle) |
+> **Diagram:** Wide transformations move data across partitions, which is why they shuffle. _Pending: redraw in Mermaid._
+
+| Narrow (no shuffle) | Wide (shuffle) |
 | --- | --- |
 | `filter` / `where` | `groupBy` + `agg` |
 | `select`, `withColumn`, `drop` | `join` |
 | `withColumnRenamed`, `cast` | `orderBy` / `sort` |
 | `union` | `distinct`, `dropDuplicates` |
-| `coalesce` (reduce particiones) | `repartition` |
-| `sortWithinPartitions` | Window functions con `partitionBy` |
+| `coalesce` (reduces partitions) | `repartition` |
+| `sortWithinPartitions` | Window functions with `partitionBy` |
 
-Varias narrow seguidas se ejecutan juntas en el mismo stage, una detrás de otra sobre cada fila. Esto se llama *pipelining*.
+Several consecutive narrow transformations run together in the same stage, one after another on each row. This is called *pipelining*.
 
-## Regla para reconocerlas
+## Rule of thumb
 
-Preguntate: ¿esta operación necesita juntar filas que pueden estar en particiones distintas? Si la respuesta es sí, es wide.
+Ask yourself: does this operation need to bring together rows that may live in different partitions? If yes, it is wide.
 
-## Casos especiales
+## Special cases
 
-- **`orderBy` sin `groupBy` también es wide.** Un orden global obliga a comparar filas de todas las particiones. Spark hace un shuffle por rangos (`rangepartitioning`): cada partición recibe un rango de valores, ordena lo suyo y el conjunto queda ordenado.
-- **`sortWithinPartitions`** ordena solo dentro de cada partición, sin shuffle. Sirve cuando no hace falta un orden global, por ejemplo antes de escribir archivos.
-- **`orderBy(...).limit(n)`** se optimiza como un top N: cada partición saca sus n mejores y solo esas filas se juntan. No hay shuffle completo.
-- **`join`** normalmente es wide, salvo con broadcast join o cuando ambas tablas ya están particionadas por la clave.
+- **`orderBy` without `groupBy` is also wide.** A global order requires comparing rows from every partition. Spark does a range shuffle (`rangepartitioning`): each partition receives a range of values, sorts its own, and the whole result is ordered.
+- **`sortWithinPartitions`** sorts only within each partition, with no shuffle. Useful when a global order isn't needed, for example before writing files.
+- **`orderBy(...).limit(n)`** is optimized as a top N: each partition takes its best n and only those rows are combined. No full shuffle.
+- **`join`** is usually wide, except with a broadcast join or when both tables are already partitioned by the key.
 
-## Transformaciones vs acciones
+## Transformations vs actions
 
-Las acciones no son un tercer tipo de transformación. Las transformaciones (`filter`, `groupBy`, etc.) describen el plan y devuelven otro DataFrame. Las acciones (`collect`, `count`, `show`, `take`, `write`) lo ejecutan y devuelven un resultado o escriben datos.
+Actions are not a third kind of transformation. Transformations (`filter`, `groupBy`, etc.) describe the plan and return another DataFrame. Actions (`collect`, `count`, `show`, `take`, `write`) execute it and return a result or write data.

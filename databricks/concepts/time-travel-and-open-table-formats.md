@@ -1,62 +1,65 @@
 ---
-title: "Time travel y formatos de tabla abiertos"
+title: "Time travel and open table formats"
 domain: databricks
 type: concept
-level: intermedio
-source: "dataexpert.io (capítulo 4)"
+level: intermediate
+source: "dataexpert.io (chapter 4)"
 tags: [time-travel, restore, vacuum, iceberg, hudi]
+lang: en
 ---
 
-# Time travel y formatos de tabla abiertos (capítulo 4)
+**English** | [Español](time-travel-and-open-table-formats.es.md)
 
-Fuente: dataexpert.io, capítulo 4, lección [Time Travel and Open Table Formats](https://learn.dataexpert.io/lesson/timetravelandopentableformats-1eb3a?view=read).
+# Time travel and open table formats (chapter 4)
 
-El time travel recupera datos solo mientras los archivos eliminados sigan físicamente en disco. Eso depende de la política de limpieza que elijas, no del formato de tabla.
+Source: dataexpert.io, chapter 4, lesson [Time Travel and Open Table Formats](https://learn.dataexpert.io/lesson/timetravelandopentableformats-1eb3a?view=read).
 
-## El incidente
+Time travel recovers data only while the removed files still physically exist on disk. That depends on the cleanup policy you choose, not on the table format.
 
-A las 15 h alguien ejecuta `DELETE FROM orders;` sin `WHERE`. A las 17 h el reporte de ingresos devuelve cero filas. Sin embargo, los cuatro archivos Parquet siguen en el almacenamiento: el delete no borró nada del disco.
+## The incident
 
-## La tabla es un log de commits
+At 3 p.m. someone runs `DELETE FROM orders;` with no `WHERE`. At 5 p.m. the revenue report returns zero rows. Yet the four Parquet files are still in storage: the delete erased nothing from disk.
 
-La lección lo compara con un extracto bancario: el saldo no se guarda solo, es la suma de todas las transacciones. Una tabla Delta funciona igual:
+## The table is a commit log
 
-- Los archivos Parquet nunca se editan: cada escritura solo agrega archivos nuevos.
-- Cada escritura agrega una entrada JSON a `_delta_log/`.
-- Una versión es la lista de archivos que resulta de reproducir el log hasta ese commit.
+The lesson compares it to a bank statement: the balance isn't stored by itself, it is the sum of every transaction. A Delta table works the same way:
 
-## Qué hace realmente un DELETE
+- Parquet files are never edited: every write only adds new files.
+- Every write appends a JSON entry to `_delta_log/`.
+- A version is the list of files that results from replaying the log up to that commit.
 
-El `DELETE` crea una versión nueva con entradas **remove** para cada archivo. Al reproducir el log, esas entradas cancelan los add anteriores y la lista queda vacía. Los archivos siguen en disco: quitar un archivo del log no es borrarlo del disco.
+## What a DELETE really does
 
-> **Diagrama:** El DELETE oculta los archivos; RESTORE los vuelve a agregar. _Pendiente de redibujar en Mermaid._
+The `DELETE` creates a new version with **remove** entries for each file. When the log is replayed, those entries cancel the earlier adds and the list ends up empty. The files remain on disk: removing a file from the log isn't deleting it from disk.
 
-## Leer vs. arreglar
+> **Diagram:** DELETE hides the files; RESTORE adds them back. _Pending: redraw in Mermaid._
 
-| Comando | Tipo | Qué hace |
+## Reading vs. fixing
+
+| Command | Type | What it does |
 | --- | --- | --- |
-| `SELECT * FROM orders VERSION AS OF 1` | Lectura | Reproduce el log hasta la versión 1. No cambia la tabla |
-| `SELECT * FROM orders TIMESTAMP AS OF '2024-01-01 14:00:00'` | Lectura | Busca la versión vigente a esa hora |
-| `RESTORE TABLE orders TO VERSION AS OF 1` | Escritura | Crea un commit nuevo que vuelve a agregar esos archivos. No copia datos |
+| `SELECT * FROM orders VERSION AS OF 1` | Read | Replays the log up to version 1. Doesn't change the table |
+| `SELECT * FROM orders TIMESTAMP AS OF '2024-01-01 14:00:00'` | Read | Finds the version current at that time |
+| `RESTORE TABLE orders TO VERSION AS OF 1` | Write | Creates a new commit that adds those files back. Copies no data |
 
-Leer una versión vieja no arregla el reporte, igual que mirar el extracto del mes pasado no cambia el saldo de hoy. Solo `RESTORE` corrige la tabla, y lo hace agregando una versión: el delete sigue en el historial.
+Reading an old version doesn't fix the report, just as looking at last month's statement doesn't change today's balance. Only `RESTORE` fixes the table, and it does so by adding a version: the delete stays in the history.
 
-## La trampa: VACUUM
+## The catch: VACUUM
 
-Todo depende de que los archivos marcados como remove sigan en disco. `VACUUM` los borra definitivamente cuando superan la retención (7 días por defecto). Si el problema se descubre el día 9 y ya corrió un `VACUUM`, fallan tanto `VERSION AS OF` como `RESTORE`. Por eso el time travel no es un backup.
+Everything depends on the files marked as removed still being on disk. `VACUUM` deletes them for good once they exceed the retention period (7 days by default). If the problem is discovered on day 9 and a `VACUUM` has already run, both `VERSION AS OF` and `RESTORE` fail. That's why time travel isn't a backup.
 
-## Delta, Iceberg y Hudi
+## Delta, Iceberg and Hudi
 
-Los tres formatos abiertos tienen la misma base: archivos Parquet más una capa de metadatos con historial. Cambian la estructura de esos metadatos y la política de limpieza por defecto.
+All three open formats share the same base: Parquet files plus a metadata layer with history. What differs is the structure of that metadata and the default cleanup policy.
 
-| Formato | Metadatos | Limpieza por defecto | ¿Se recupera un delete el día 9? |
+| Format | Metadata | Default cleanup | Can a delete be recovered on day 9? |
 | --- | --- | --- | --- |
-| Delta | Log plano `_delta_log/`, un JSON por versión | `VACUUM` borra lo removido hace más de 7 días | Quizás no, si ya corrió `VACUUM` |
-| Iceberg | Archivo de metadatos → snapshots → manifests → archivos de datos | Nada se limpia hasta que alguien expira snapshots a mano | Sí, si nadie expiró snapshots |
-| Hudi | Timeline con un instant por acción | El cleaner conserva los últimos 10 commits | Depende de cuántas escrituras hubo, no de los días |
+| Delta | Flat log `_delta_log/`, one JSON per version | `VACUUM` deletes files removed more than 7 days ago | Maybe not, if `VACUUM` already ran |
+| Iceberg | Metadata file → snapshots → manifests → data files | Nothing is cleaned until someone expires snapshots manually | Yes, if nobody expired snapshots |
+| Hudi | Timeline with one instant per action | The cleaner keeps the last 10 commits | Depends on how many writes happened, not on days |
 
-La recuperación no depende del nombre del formato sino de su política de limpieza: por tiempo (Delta), manual (Iceberg) o por cantidad de commits (Hudi).
+Recoverability doesn't depend on the format's name but on its cleanup policy: time-based (Delta), manual (Iceberg) or commit-count-based (Hudi).
 
-## Idea final
+## Takeaway
 
-Una tabla en formato abierto es el historial que decidís conservar en archivos comunes. Cada versión vieja ocupa almacenamiento, y la ventana de retención se elige antes de necesitarla: después, los procesos de limpieza pueden haberla cerrado.
+A table in an open format is the history you decide to keep in plain files. Every old version takes up storage, and the retention window is chosen before you need it: afterwards, cleanup processes may already have closed it.

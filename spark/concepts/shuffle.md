@@ -2,44 +2,47 @@
 title: "Shuffle"
 domain: spark
 type: concept
-level: intermedio
+level: intermediate
 source: "claude"
-tags: [shuffle, particiones, performance]
+tags: [shuffle, partitions, performance]
+lang: en
 ---
+
+**English** | [Español](shuffle.es.md)
 
 # Shuffle
 
-Un shuffle es la redistribución de datos entre particiones (y entre máquinas) para que los registros que deben procesarse juntos terminen en la misma partición. Es necesario para agrupar, unir u ordenar, y suele ser la parte más cara de un job.
+A shuffle redistributes data across partitions (and across machines) so that records that must be processed together end up in the same partition. Grouping, joining and sorting need it, and it is usually the most expensive part of a job.
 
-## Por qué existe
+## Why it exists
 
-Spark reparte los datos en particiones distribuidas entre executors. Si querés sumar ventas por país y los registros de Uruguay están en 10 particiones distintas, no se puede dar el total hasta juntarlos. El shuffle los mueve para que cada clave quede en una sola partición.
+Spark splits data into partitions spread across executors. If you want total sales per country and Uruguay's records sit in 10 different partitions, the total can't be computed until they are brought together. The shuffle moves them so each key lands in a single partition.
 
-## Cómo funciona
+## How it works
 
-1. **Shuffle write:** cada partición separa sus registros según la clave de destino y los escribe a disco.
-2. **Transferencia:** los datos viajan por la red hacia el executor que le corresponde a cada clave.
-3. **Shuffle read:** la partición de destino lee los bloques que le llegaron y continúa el procesamiento.
+1. **Shuffle write:** each partition splits its records by destination key and writes them to disk.
+2. **Transfer:** the data travels over the network to the executor that owns each key.
+3. **Shuffle read:** the destination partition reads the blocks it received and continues processing.
 
-Cada shuffle marca el límite entre dos stages del plan de ejecución.
+Every shuffle marks the boundary between two stages of the execution plan.
 
-> **Diagrama:** El shuffle junta en una partición todas las filas de cada clave. _Pendiente de redibujar en Mermaid._
+> **Diagram:** A shuffle gathers all rows of each key into one partition. _Pending: redraw in Mermaid._
 
-En un `groupBy("pais")`, Spark no puede sumar Uruguay hasta que todas las filas UY están en la misma partición. Las líneas cruzadas son la parte cara: cuantos más datos las recorren, más lento el job.
+In a `groupBy("country")`, Spark can't sum Uruguay until every UY row is in the same partition. The crossing lines are the expensive part: the more data travels them, the slower the job.
 
-## Por qué es caro
+## Why it is expensive
 
-- Escritura y lectura a disco.
-- Transferencia por red entre máquinas.
-- Serialización y deserialización de los registros.
-- Riesgo de **data skew**: si una clave tiene muchos más datos que el resto, una partición queda enorme y frena todo el stage.
+- Disk writes and reads.
+- Network transfer between machines.
+- Serialization and deserialization of records.
+- Risk of **data skew**: if one key holds far more data than the rest, one partition becomes huge and slows down the whole stage.
 
-## Cómo reducirlo
+## How to reduce it
 
-| Técnica | Qué logra |
+| Technique | What it achieves |
 | --- | --- |
-| Filtrar y seleccionar columnas antes de un `join` o `groupBy` | Se mueven menos filas y menos bytes |
-| Broadcast join | La tabla chica se copia a cada executor y la grande no se shufflea |
-| Evitar `repartition` u `orderBy` innecesarios | Se elimina un shuffle completo |
-| Ajustar `spark.sql.shuffle.partitions` (por defecto 200) | Particiones de tamaño razonable |
-| AQE (Adaptive Query Execution) | Ajusta particiones y joins en tiempo de ejecución; activo por defecto en Databricks |
+| Filter and select columns before a `join` or `groupBy` | Fewer rows and bytes are moved |
+| Broadcast join | The small table is copied to every executor and the large one is not shuffled |
+| Avoid unnecessary `repartition` or `orderBy` | Removes a full shuffle |
+| Tune `spark.sql.shuffle.partitions` (default 200) | Reasonably sized partitions |
+| AQE (Adaptive Query Execution) | Adjusts partitions and joins at runtime; on by default in Databricks |

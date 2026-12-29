@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md)
+
 # DevOps
 
-Pendiente: Git, CI/CD, Docker, testing y despliegue de pipelines de datos.
+Planned: Git, CI/CD, Docker, testing and deploying data pipelines.

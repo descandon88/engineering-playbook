@@ -1,15 +1,18 @@
 ---
-title: "SparkSession y modo local"
+title: "SparkSession and local mode"
 domain: spark
 type: concept
-level: básico
+level: basic
 source: "claude"
 tags: [sparksession, local, delta, csv]
+lang: en
 ---
 
-# SparkSession y modo local
+**English** | [Español](sparksession-and-local-mode.es.md)
 
-`SparkSession` es la puerta de entrada a Spark: todo se hace a través del objeto `spark`. En Databricks ya viene creado y conectado al cluster. En local hay que crearlo.
+# SparkSession and local mode
+
+`SparkSession` is the entry point to Spark: everything goes through the `spark` object. In Databricks it already exists and is connected to the cluster. Locally you have to create it.
 
 ```python
 spark = (
@@ -21,28 +24,28 @@ spark = (
 )
 ```
 
-| Pieza | Qué hace |
+| Piece | What it does |
 | --- | --- |
-| `SparkSession.builder` | Patrón *builder*: se encadenan configuraciones antes de crear la sesión |
-| `.appName(...)` | Nombre de la aplicación en la Spark UI |
-| `.master("local[*]")` | Corre Spark en tu máquina usando todos los cores. No se usa en Databricks ni en un cluster |
-| `spark.sql.extensions` (Delta) | Habilita comandos de Delta Lake como `MERGE`, `OPTIMIZE` y `DESCRIBE HISTORY` |
-| `spark.sql.catalog.spark_catalog` (Delta) | Permite crear y leer tablas `USING DELTA`. Requiere el paquete `delta-spark`; en Databricks ya viene incluido |
-| `.getOrCreate()` | Devuelve la sesión si ya existe, o crea una nueva |
-| `spark.stop()` | Cierra la sesión y libera recursos. En Databricks no se usa |
+| `SparkSession.builder` | *Builder* pattern: configurations are chained before the session is created |
+| `.appName(...)` | Application name shown in the Spark UI |
+| `.master("local[*]")` | Runs Spark on your machine using all cores. Not used in Databricks or on a cluster |
+| `spark.sql.extensions` (Delta) | Enables Delta Lake commands such as `MERGE`, `OPTIMIZE` and `DESCRIBE HISTORY` |
+| `spark.sql.catalog.spark_catalog` (Delta) | Allows creating and reading `USING DELTA` tables. Requires the `delta-spark` package; Databricks includes it |
+| `.getOrCreate()` | Returns the session if it exists, or creates a new one |
+| `spark.stop()` | Closes the session and frees resources. Not used in Databricks |
 
-> **Diagrama:** Con local\[\*\] driver y executor comparten una sola máquina. _Pendiente de redibujar en Mermaid._
+> **Diagram:** With local\[\*\], the driver and executor share a single machine. _Pending: redraw in Mermaid._
 
-En un cluster real, el driver y los executors están en máquinas distintas, y el shuffle viaja por la red entre ellas. En local todo ocurre en un solo proceso, pero la lógica de stages y shuffles es la misma.
+On a real cluster, the driver and executors run on different machines, and shuffles travel over the network between them. Locally everything happens in one process, but the logic of stages and shuffles is the same.
 
-## Leer un CSV
+## Reading a CSV
 
 ```python
 df = spark.read.csv("/workspace/data/taxi_zone_lookup.csv", header=True, inferSchema=True)
 ```
 
-- `header=True`: la primera fila define los nombres de columna.
-- `inferSchema=True`: Spark lee los datos para adivinar los tipos. Dispara una lectura en ese momento, aunque todavía no haya ninguna acción.
-- En producción conviene definir el schema a mano: evita esa lectura extra y que los tipos cambien sin aviso.
+- `header=True`: the first row defines the column names.
+- `inferSchema=True`: Spark reads the data to guess the types. This triggers a read right away, even before any action.
+- In production, define the schema by hand: it avoids that extra read and keeps types from changing without notice.
 
-El archivo de ejemplo es la tabla de zonas de taxis de Nueva York, con unas 265 filas y las columnas `LocationID`, `Borough`, `Zone` y `service_zone`.
+The example file is the New York taxi zone lookup table, with about 265 rows and the columns `LocationID`, `Borough`, `Zone` and `service_zone`.

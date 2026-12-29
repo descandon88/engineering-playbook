@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md)
+
 # LLMs
 
-Pendiente: RAG, prompting, agentes, evaluación de modelos.
+Planned: RAG, prompting, agents, model evaluation.

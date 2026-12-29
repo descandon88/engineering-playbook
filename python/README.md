@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md)
+
 # Python
 
-Pendiente: buenas prácticas, OOP, testing, patrones de diseño, preparación de entrevistas.
+Planned: best practices, OOP, testing, design patterns, interview preparation.

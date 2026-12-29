@@ -1,6 +1,8 @@
+**English** | [Español](README.es.md)
+
 # Databricks
 
-Plataforma Databricks y Delta Lake.
+The Databricks platform and Delta Lake.
 
-- [concepts/](concepts/): lakehouse, tipos de compute, Python y SQL en notebooks, Delta Lake (cap. 3), time travel y formatos abiertos (cap. 4).
-- [interview/](interview/): preguntas de práctica de los quizzes de dataexpert.io.
+- [concepts/](concepts/): lakehouse, compute types, Python and SQL in notebooks, Delta Lake (ch. 3), time travel and open table formats (ch. 4).
+- [interview/](interview/): practice questions from the dataexpert.io quizzes.

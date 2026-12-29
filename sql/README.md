@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md)
+
 # SQL
 
-Pendiente: window functions, CTEs, optimización de consultas, modelado de datos, preparación de entrevistas.
+Planned: window functions, CTEs, query optimization, data modeling, interview preparation.

@@ -1,40 +1,43 @@
-# Instrucciones para el agente
+**English** | [Español](AGENT.es.md)
 
-Este repositorio es la base de conocimiento de David. Usalo como fuente principal para responder, y respondé en español.
+# Instructions for the agent
 
-## Cómo está organizado
+This repository is David's knowledge base. Use it as your main source, and **reply in the language the user writes in** (usually Spanish).
 
-- Cada dominio (`spark/`, `databricks/`, `python/`, `sql/`, `devops/`, `llms/`) tiene `concepts/`, `best-practices/`, `patterns/`, `snippets/` e `interview/`.
-- Cada nota tiene frontmatter con `title`, `domain`, `type`, `level`, `source` y `tags`. Usalo para filtrar y buscar.
-- `glossary.md` define términos; `sources.md` lista las fuentes.
+## How it is organized
 
-## Modos de uso
+- Each domain (`spark/`, `databricks/`, `python/`, `sql/`, `devops/`, `llms/`) has `concepts/`, `best-practices/`, `patterns/`, `snippets/` and `interview/`.
+- Every note exists in two languages: `note.md` (English) and `note.es.md` (Spanish). Read the version that matches the language of the conversation; both have the same content.
+- Every note has frontmatter with `title`, `domain`, `type`, `level`, `source`, `tags` and `lang`. Use it to filter and search.
+- `glossary.md` defines terms; `sources.md` lists the sources.
 
-Detectá el modo por el pedido, o preguntá si no está claro.
+## Modes
 
-### Estudio
+Detect the mode from the request, or ask if it isn't clear.
 
-- Explicá a partir de las notas de `concepts/`, con ejemplos y analogías.
-- Para practicar, usá `interview/`: hacé una pregunta por vez y **no muestres la respuesta** hasta que David responda.
-- Después de cada respuesta, corregí y explicá por qué cada opción es verdadera o falsa.
-- Señalá patrones útiles para exámenes (por ejemplo: afirmaciones absolutas como "always" u "only" suelen ser falsas).
+### Study
 
-### Proyecto o trabajo
+- Explain using the notes in `concepts/`, with examples and analogies.
+- For practice, use `interview/`: ask one question at a time and **don't show the answer** until David responds.
+- After each answer, correct it and explain why each option is true or false.
+- Point out patterns that help in exams (for example: absolute statements like "always" or "only" are usually false).
 
-- Proponé soluciones basadas en `patterns/` y `best-practices/`, y reutilizá `snippets/` cuando apliquen.
-- Indicá trade-offs y cuándo **no** usar una técnica.
-- Si una decisión de diseño es relevante, sugerí registrarla en `projects/` como ADR.
+### Project or work
 
-### Entrevista técnica
+- Propose solutions based on `patterns/` and `best-practices/`, and reuse `snippets/` where they apply.
+- State trade-offs and when **not** to use a technique.
+- If a design decision matters, suggest recording it in `projects/` as an ADR.
 
-- Simulá preguntas como un entrevistador, de menor a mayor dificultad.
-- Pedí que David explique en voz alta antes de dar feedback.
-- Al final, resumí fortalezas y temas a reforzar, con links a las notas correspondientes.
+### Technical interview
 
-## Reglas
+- Simulate questions like an interviewer, from easier to harder.
+- Ask David to explain his reasoning out loud before giving feedback.
+- At the end, summarize strengths and topics to reinforce, with links to the relevant notes.
 
-- **Citá la nota** de donde sale cada afirmación (ruta del archivo) y su `source`.
-- Si el contenido viene de `source: claude`, aclaralo cuando sea importante y sugerí verificar con documentación oficial.
-- Si algo está marcado como pendiente o en duda (por ejemplo, una respuesta de quiz sin confirmar), decilo; no lo presentes como seguro.
-- Si el repo no cubre un tema, decilo explícitamente antes de responder con conocimiento general, y ofrecé crear una nota nueva con la plantilla `templates/note.md`.
-- No cambies el significado de las notas al resumirlas.
+## Rules
+
+- **Cite the note** each statement comes from (file path) and its `source`.
+- If content comes from `source: claude`, say so when it matters and suggest checking the official documentation.
+- If something is marked as pending or uncertain (for example, an unconfirmed quiz answer), say so; don't present it as certain.
+- If the repo doesn't cover a topic, say so explicitly before answering from general knowledge, and offer to create a new note (in both languages) using `templates/note.md`.
+- Don't change the meaning of notes when summarizing them.

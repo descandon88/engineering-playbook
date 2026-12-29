@@ -1,3 +1,5 @@
-# Proyectos
+**English** | [Español](README.es.md)
 
-Registro de decisiones (ADRs) y aprendizajes de proyectos reales. Una nota por decisión, con contexto, opciones evaluadas, decisión y consecuencias.
+# Projects
+
+Decision records (ADRs) and lessons from real projects. One note per decision, with context, options considered, decision and consequences.

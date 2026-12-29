@@ -1,7 +1,9 @@
+**English** | [Español](README.es.md)
+
 # Spark
 
-Conceptos y prácticas de Apache Spark (PySpark).
+Apache Spark (PySpark) concepts and practices.
 
-- [concepts/](concepts/): shuffle, narrow vs wide, cuándo ocurre un shuffle, SparkSession, lazy evaluation, planes físicos, rollup y cube.
+- [concepts/](concepts/): shuffle, narrow vs wide, when a shuffle happens, SparkSession, lazy evaluation, physical plans, rollup and cube.
 - [patterns/](patterns/): broadcast join.
-- [best-practices/](best-practices/): UDF vs funciones nativas.
+- [best-practices/](best-practices/): UDFs vs native functions.

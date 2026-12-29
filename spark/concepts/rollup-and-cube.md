@@ -1,17 +1,20 @@
 ---
-title: "rollup y cube"
+title: "rollup and cube"
 domain: spark
 type: concept
-level: intermedio
+level: intermediate
 source: "claude"
-tags: [agregaciones, rollup, cube, grouping]
+tags: [aggregations, rollup, cube, grouping]
+lang: en
 ---
 
-# rollup y cube
+**English** | [Español](rollup-and-cube.es.md)
 
-`rollup` es un `groupBy` que además calcula subtotales y un gran total en la misma consulta. Las filas de subtotal y total llevan `null` en las columnas que se resumieron.
+# rollup and cube
 
-> **Diagrama:** rollup agrega una fila de gran total con null en la columna. _Pendiente de redibujar en Mermaid._
+`rollup` is a `groupBy` that also computes subtotals and a grand total in the same query. Subtotal and total rows carry `null` in the columns that were summarized.
+
+> **Diagram:** rollup adds a grand-total row with null in the grouped column. _Pending: redraw in Mermaid._
 
 ```python
 (
@@ -22,29 +25,29 @@ tags: [agregaciones, rollup, cube, grouping]
 )
 ```
 
-`asc_nulls_last()` ordena alfabéticamente y deja los `null` al final, así la fila del gran total queda abajo, como el "Total" de una planilla.
+`asc_nulls_last()` sorts alphabetically and puts `null` last, so the grand-total row ends up at the bottom, like the "Total" row of a spreadsheet.
 
-## Niveles con varias columnas
+## Levels with several columns
 
-`rollup` sigue el orden de las columnas, de lo más detallado a lo más general. `rollup("pickup_borough", "payment_type")` calcula:
+`rollup` follows the column order, from most detailed to most general. `rollup("pickup_borough", "payment_type")` computes:
 
-| Nivel | Agrupa por | Ejemplo de fila |
+| Level | Groups by | Example row |
 | --- | --- | --- |
-| Detalle | `pickup_borough`, `payment_type` | Manhattan, tarjeta, 40 |
+| Detail | `pickup_borough`, `payment_type` | Manhattan, card, 40 |
 | Subtotal | `pickup_borough` | Manhattan, `null`, 50 |
-| Gran total | nada | `null`, `null`, 100 |
+| Grand total | nothing | `null`, `null`, 100 |
 
-El orden importa: `rollup("a", "b")` da subtotales por `a` pero no por `b`.
+Order matters: `rollup("a", "b")` gives subtotals by `a` but not by `b`.
 
 ## rollup vs cube
 
-- **`rollup("a", "b")`:** niveles jerárquicos (a, b), (a) y total.
-- **`cube("a", "b")`:** todas las combinaciones (a, b), (a), (b) y total. Sirve cuando las columnas no tienen jerarquía.
-- En SQL: `GROUP BY ROLLUP(...)` y `GROUP BY CUBE(...)`.
+- **`rollup("a", "b")`:** hierarchical levels (a, b), (a) and total.
+- **`cube("a", "b")`:** every combination (a, b), (a), (b) and total. Useful when the columns have no hierarchy.
+- In SQL: `GROUP BY ROLLUP(...)` and `GROUP BY CUBE(...)`.
 
-## El null ambiguo y grouping()
+## The ambiguous null and grouping()
 
-Si los datos ya traen `null` en la columna, no se distingue "valor desconocido" de "gran total". `grouping(col)` devuelve 1 en las filas de subtotal o total y 0 en las de detalle:
+If the data already contains `null` in the column, you can't tell "unknown value" from "grand total". `grouping(col)` returns 1 on subtotal or total rows and 0 on detail rows:
 
 ```python
 from pyspark.sql.functions import grouping
@@ -55,6 +58,6 @@ tj.rollup("pickup_borough").agg(
 )
 ```
 
-## Qué pasa por dentro
+## What happens under the hood
 
-`rollup` es wide, como `groupBy`: hace shuffle. En `explain()` aparece un operador `Expand` antes del `HashAggregate`. Spark duplica cada fila una vez por nivel (una copia con el valor y otra con `null`) y después agrupa. Con muchas columnas multiplica las filas antes del shuffle.
+`rollup` is wide, like `groupBy`: it shuffles. In `explain()` an `Expand` operator appears before the `HashAggregate`. Spark duplicates each row once per level (one copy with the value and one with `null`) and then groups. With many columns it multiplies the rows before the shuffle.

@@ -1,21 +1,23 @@
-# Glosario
+**English** | [Español](glossary.es.md)
 
-| Término | Definición |
+# Glossary
+
+| Term | Definition |
 | --- | --- |
-| Acción | Operación que ejecuta el plan y devuelve o escribe un resultado (`collect`, `count`, `show`, `write`) |
-| AQE | Adaptive Query Execution: reajusta particiones y joins durante la ejecución |
-| Broadcast join | Join que copia la tabla chica a cada executor para no shufflear la grande |
-| Catalyst | Optimizador de Spark SQL que transforma el plan lógico en un plan físico eficiente |
-| Column pruning | Optimización que elimina las columnas que no se usan |
-| Data skew | Desbalance donde una clave concentra muchos más datos que el resto |
-| Driver | Proceso que planifica el trabajo, coordina a los executors y recibe resultados |
-| Exchange | Operador del plan físico que representa un shuffle |
-| Executor | Proceso que ejecuta las tareas sobre las particiones |
-| Lazy evaluation | Spark posterga la ejecución hasta que una acción la necesita |
-| Partición | Porción de los datos que procesa una tarea |
-| Pipelining | Ejecución encadenada de varias transformaciones narrow en un mismo stage |
-| Shuffle | Redistribución de datos entre particiones por la red |
-| SparkSession | Punto de entrada a Spark; el objeto `spark` |
-| Stage | Conjunto de tareas que corren sin shuffle; cada shuffle abre uno nuevo |
-| Transformación narrow | Cada partición de salida depende de una sola de entrada; sin shuffle |
-| Transformación wide | Cada partición de salida recibe datos de varias de entrada; con shuffle |
+| Action | Operation that executes the plan and returns or writes a result (`collect`, `count`, `show`, `write`) |
+| AQE | Adaptive Query Execution: readjusts partitions and joins at runtime |
+| Broadcast join | Join that copies the small table to every executor so the large one isn't shuffled |
+| Catalyst | Spark SQL optimizer that turns the logical plan into an efficient physical plan |
+| Column pruning | Optimization that removes unused columns |
+| Data skew | Imbalance where one key holds far more data than the rest |
+| Driver | Process that plans the work, coordinates executors and receives results |
+| Exchange | Physical-plan operator that represents a shuffle |
+| Executor | Process that runs tasks on partitions |
+| Lazy evaluation | Spark defers execution until an action needs it |
+| Partition | Slice of the data processed by one task |
+| Pipelining | Chained execution of several narrow transformations within one stage |
+| Shuffle | Redistribution of data across partitions over the network |
+| SparkSession | Entry point to Spark; the `spark` object |
+| Stage | Set of tasks that run without a shuffle; each shuffle starts a new one |
+| Narrow transformation | Each output partition depends on a single input partition; no shuffle |
+| Wide transformation | Each output partition receives data from several input partitions; shuffles |

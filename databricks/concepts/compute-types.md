@@ -1,55 +1,58 @@
 ---
-title: "Tipos de compute en Databricks"
+title: "Compute types in Databricks"
 domain: databricks
 type: concept
-level: básico
+level: basic
 source: "dataexpert.io"
 tags: [compute, serverless, clusters, sql-warehouse]
+lang: en
 ---
 
-# Tipos de compute en Databricks
+**English** | [Español](compute-types.es.md)
 
-Fuente: dataexpert.io, lección y quiz sobre compute (serverless, classic y SQL warehouse).
+# Compute types in Databricks
 
-Un notebook necesita un recurso de cómputo para ejecutarse, y Databricks ofrece tres. La analogía del curso: serverless es un taxi, classic compute es una van que manejás vos y el SQL Warehouse es un bus solo para SQL.
+Source: dataexpert.io, lesson and quiz on compute (serverless, classic and SQL warehouse).
+
+A notebook needs a compute resource to run, and Databricks offers three. The course analogy: serverless is a taxi, classic compute is a van you drive yourself, and the SQL Warehouse is a bus for SQL only.
 
 |  | Serverless (taxi) | Classic compute (van) | SQL Warehouse (bus) |
 | --- | --- | --- | --- |
-| Quién lo administra | Databricks | Vos: lo creás, configurás y mantenés | Databricks (serverless) o vos (pro/classic) |
-| Configuración | Ninguna | Tamaño de nodos, workers, runtime, librerías | Tamaño del warehouse |
-| Lenguajes y cargas | Python y SQL en notebooks y jobs | Python, Scala, SQL, R: ETL, ML, todo | Solo consultas SQL y BI |
-| Costo en reposo | No cobra sin uso | Cobra mientras esté encendido, hasta el auto-termination | Se apaga solo tras inactividad |
-| Arranque | Segundos | Minutos | Segundos (serverless) |
+| Managed by | Databricks | You: you create, configure and maintain it | Databricks (serverless) or you (pro/classic) |
+| Configuration | None | Node size, workers, runtime, libraries | Warehouse size |
+| Languages and workloads | Python and SQL in notebooks and jobs | Python, Scala, SQL, R: ETL, ML, everything | SQL queries and BI only |
+| Idle cost | No charge when unused | Charges while running, until auto-termination | Shuts down on its own after inactivity |
+| Startup | Seconds | Minutes | Seconds (serverless) |
 
-## Variantes de classic compute
+## Classic compute variants
 
-- **All-purpose cluster:** para trabajo interactivo en notebooks. Se puede compartir entre usuarios.
-- **Job cluster:** se crea para un job programado y se apaga al terminar. Es más barato para cargas automáticas.
-- **Auto-termination:** apaga el cluster tras un tiempo sin uso (por ejemplo, 30 minutos) para no pagar mientras está parado.
+- **All-purpose cluster:** for interactive work in notebooks. Can be shared among users.
+- **Job cluster:** created for a scheduled job and shut down when it finishes. Cheaper for automated workloads.
+- **Auto-termination:** shuts the cluster down after a period of inactivity (for example, 30 minutes) so you don't pay while it sits idle.
 
-## Cómo funciona el auto-termination
+## How auto-termination works
 
-Con auto-termination en 30 minutos, el cluster cobra hasta 30 minutos de inactividad y después se apaga solo. El reloj arranca cuando termina la última ejecución.
+With auto-termination set to 30 minutes, the cluster charges for up to 30 idle minutes and then shuts itself off. The clock starts when the last run finishes.
 
-| Qué pasa al terminarse | Detalle |
+| What happens on termination | Detail |
 | --- | --- |
-| Se apagan las máquinas | Deja de cobrar |
-| El notebook se conserva | Vive en el workspace, no en el cluster |
-| La configuración del cluster se conserva | Se puede volver a encender |
-| Se pierde el estado en memoria | Variables, DataFrames cacheados y la sesión: hay que re-ejecutar las celdas |
+| The machines shut down | Billing stops |
+| The notebook is kept | It lives in the workspace, not on the cluster |
+| The cluster configuration is kept | It can be started again |
+| In-memory state is lost | Variables, cached DataFrames and the session: cells must be re-run |
 
-Sin auto-termination, el cluster sigue encendido y cobrando hasta que alguien lo apague a mano.
+Without auto-termination, the cluster keeps running and billing until someone stops it manually.
 
-## Disponibilidad de serverless
+## Serverless availability
 
-Serverless puede no estar disponible en todos los workspaces: depende de la región de la nube, del plan contratado y de que un administrador lo habilite. Donde no está, solo aparece classic compute.
+Serverless may not be available in every workspace: it depends on the cloud region, the pricing plan and whether an admin has enabled it. Where it isn't, only classic compute appears.
 
-## Quién suele usar cada uno
+## Who usually uses each one
 
-- **Ingenieros de datos:** classic (job clusters para pipelines) o serverless.
-- **Analistas:** SQL Warehouse para consultas y dashboards.
-- **Ingenieros de ML:** classic compute, por el control sobre librerías y hardware (por ejemplo, GPUs).
+- **Data engineers:** classic (job clusters for pipelines) or serverless.
+- **Analysts:** SQL Warehouse for queries and dashboards.
+- **ML engineers:** classic compute, for control over libraries and hardware (for example, GPUs).
 
-Si un notebook no corre, lo primero es revisar a qué compute está conectado: define qué se puede ejecutar y cuánto cuesta.
+If a notebook doesn't run, first check which compute it is attached to: that defines what can run and what it costs.
 
-Trucos para preguntas de examen: las afirmaciones absolutas (“always”, “never”, “only”) suelen ser falsas, y “may not” suele ser verdadera. Además, las opciones falsas sobre un tipo de compute suelen describir a otro. “Sin configuración” es serverless y “solo SQL” es SQL Warehouse.
+Exam tips: absolute statements ("always", "never", "only") are usually false, and "may not" is usually true. Also, false options about one compute type usually describe another. "No configuration" is serverless and "SQL only" is the SQL Warehouse.

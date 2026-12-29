@@ -2,37 +2,40 @@
 title: "Broadcast join"
 domain: spark
 type: pattern
-level: intermedio
+level: intermediate
 source: "claude"
 tags: [joins, broadcast, performance, py4j]
+lang: en
 ---
+
+**English** | [Español](broadcast-join.es.md)
 
 # Broadcast join
 
-Un broadcast join es un `join` sin shuffle de la tabla grande: Spark copia la tabla chica entera a cada executor y cada uno hace el join con su partición local. Es la técnica clave para unir una tabla de hechos grande con una dimensión chica.
+A broadcast join is a `join` with no shuffle of the large table: Spark copies the whole small table to every executor, and each one joins it with its local partition. It is the key technique for joining a large fact table with a small dimension.
 
-## El problema que resuelve
+## The problem it solves
 
-En un join normal (*sort-merge join*) Spark hace shuffle de las dos tablas para alinear las claves. Unir 500 millones de viajes con 265 zonas obligaría a mover los 500 millones por la red solo para emparejarlos con 265 filas.
+In a regular join (*sort-merge join*) Spark shuffles both tables to line up the keys. Joining 500 million trips with 265 zones would mean moving all 500 million over the network just to pair them with 265 rows.
 
-## Cómo funciona
+## How it works
 
-1. Spark junta la tabla chica en el driver.
-2. Envía una copia completa a cada executor (*broadcast*).
-3. Cada executor une su partición de la tabla grande con su copia local. La tabla grande no se mueve.
+1. Spark collects the small table on the driver.
+2. It sends a full copy to every executor (*broadcast*).
+3. Each executor joins its partition of the large table with its local copy. The large table doesn't move.
 
-> **Diagrama:** Solo viaja la tabla chica: los viajes no se mueven. _Pendiente de redibujar en Mermaid._
+> **Diagram:** Only the small table travels; the trips stay put. _Pending: redraw in Mermaid._
 
 |  | Sort-merge join | Broadcast join |
 | --- | --- | --- |
-| Operador en `explain()` | `SortMergeJoin` | `BroadcastHashJoin` |
-| Shuffles | Dos `Exchange hashpartitioning`, uno por tabla | Un `BroadcastExchange` de la tabla chica |
-| Sirve para | Dos tablas grandes | Una tabla grande y una chica |
+| Operator in `explain()` | `SortMergeJoin` | `BroadcastHashJoin` |
+| Shuffles | Two `Exchange hashpartitioning`, one per table | One `BroadcastExchange` of the small table |
+| Good for | Two large tables | One large table and one small table |
 
-## Cómo se activa
+## How it is triggered
 
-- **Automático:** cuando Spark estima que una tabla pesa menos que `spark.sql.autoBroadcastJoinThreshold` (10 MB por defecto). Con AQE también puede pasar a broadcast durante la ejecución si una tabla queda chica, por ejemplo después de un filtro.
-- **Forzado con un hint**, cuando sabés que la tabla es chica:
+- **Automatically:** when Spark estimates a table is smaller than `spark.sql.autoBroadcastJoinThreshold` (10 MB by default). With AQE it can also switch to broadcast at runtime if a table turns out small, for example after a filter.
+- **Forced with a hint**, when you know the table is small:
 
 ```python
 from pyspark.sql.functions import broadcast
@@ -40,32 +43,32 @@ from pyspark.sql.functions import broadcast
 viajes.join(broadcast(zonas), viajes.PULocationID == zonas.LocationID)
 ```
 
-## Límites
+## Limits
 
-- La tabla difundida se guarda entera en la memoria de cada executor y antes pasa por el driver. Si pesa varios GB puede causar errores de memoria (*OutOfMemory*).
-- Solo se puede difundir un lado según el tipo de join: en un `left join`, la tabla de la derecha. En un `full outer join` no aplica.
+- The broadcast table is kept whole in every executor's memory and goes through the driver first. If it weighs several GB it can cause *OutOfMemory* errors.
+- Only one side can be broadcast, depending on the join type: in a `left join`, the right table. It doesn't apply to a `full outer join`.
 
-Regla práctica: tabla de hechos grande + tabla de dimensión chica = broadcast. Por ejemplo viajes con zonas, ventas con productos o eventos con países.
+Rule of thumb: large fact table + small dimension table = broadcast. For example trips with zones, sales with products or events with countries.
 
 ## Shuffle vs broadcast
 
-Ambos mueven datos entre executors, pero el shuffle reparte (cada fila va a un solo destino según su clave) y el broadcast copia (cada fila de la tabla chica va a todos los executors).
+Both move data between executors, but a shuffle distributes (each row goes to a single destination based on its key) while a broadcast copies (each row of the small table goes to every executor).
 
 |  | Shuffle | Broadcast |
 | --- | --- | --- |
-| Qué hace | Redistribuye filas por clave | Copia una tabla completa a cada executor |
-| Destino de cada fila | Un solo executor | Todos los executors |
-| Qué se mueve | Todo lo que entra a la operación, a veces de ambas tablas | Solo la tabla chica |
-| Por dónde pasa | De executor a executor, con escritura a disco | Del driver a los executors, en memoria |
-| Costo | Crece con el volumen total de datos | Crece con el tamaño de la tabla chica × cantidad de executors |
-| Se usa en | `groupBy`, `join`, `orderBy`, `distinct`, `repartition` | Solo joins (y *broadcast variables*) |
-| En `explain()` | `Exchange hashpartitioning` / `rangepartitioning` | `BroadcastExchange` + `BroadcastHashJoin` |
+| What it does | Redistributes rows by key | Copies a whole table to every executor |
+| Destination of each row | A single executor | Every executor |
+| What moves | Everything entering the operation, sometimes from both tables | Only the small table |
+| Path | Executor to executor, with disk writes | Driver to executors, in memory |
+| Cost | Grows with total data volume | Grows with small-table size × number of executors |
+| Used in | `groupBy`, `join`, `orderBy`, `distinct`, `repartition` | Joins only (and *broadcast variables*) |
+| In `explain()` | `Exchange hashpartitioning` / `rangepartitioning` | `BroadcastExchange` + `BroadcastHashJoin` |
 
-El broadcast reemplaza al shuffle solo en los joins. Un `groupBy` o un `orderBy` siempre necesitan shuffle, porque juntan filas de una misma tabla repartidas en varias particiones.
+Broadcast replaces the shuffle only in joins. A `groupBy` or an `orderBy` always needs a shuffle, because it gathers rows of the same table spread across partitions.
 
-## Verificar desde código qué join eligió Spark
+## Checking in code which join Spark chose
 
-El plan físico se puede leer como texto y buscar el operador de join, en vez de revisar `explain()` a ojo.
+You can read the physical plan as text and look for the join operator, instead of scanning `explain()` by eye.
 
 ```python
 normal = trips.join(zones, trips.PULocationID == zones.LocationID)
@@ -74,34 +77,34 @@ print("usa BroadcastHashJoin:", "BroadcastHashJoin" in plan_normal)
 print("usa SortMergeJoin    :", "SortMergeJoin" in plan_normal)
 ```
 
-| Parte | Qué es |
+| Part | What it is |
 | --- | --- |
-| `_jdf` | El objeto Java real detrás del DataFrame de PySpark, accedido vía Py4J. Es API interna |
-| `queryExecution()` | Objeto de Catalyst con todas las etapas del plan: lógico, analizado, optimizado y físico |
-| `executedPlan()` | Plan físico final, el mismo que muestra `explain()` |
-| `toString()` | Convierte el plan en texto para buscar dentro |
+| `_jdf` | The real Java object behind the PySpark DataFrame, accessed through Py4J. Internal API |
+| `queryExecution()` | Catalyst object holding every stage of the plan: logical, analyzed, optimized and physical |
+| `executedPlan()` | Final physical plan, the same one `explain()` shows |
+| `toString()` | Turns the plan into text you can search |
 
-Con `zones` de unos KB, el join sin hint sale como `BroadcastHashJoin`: Spark lo decide solo porque la tabla está por debajo de `spark.sql.autoBroadcastJoinThreshold`. Con `spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)` el broadcast automático se desactiva y el mismo join pasa a `SortMergeJoin`.
+With a `zones` table of a few KB, the join without a hint comes out as `BroadcastHashJoin`: Spark decides on its own because the table is below `spark.sql.autoBroadcastJoinThreshold`. With `spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)` automatic broadcast is disabled and the same join becomes a `SortMergeJoin`.
 
-- Antes de una acción, con AQE el plan es el inicial (`AdaptiveSparkPlan isFinalPlan=false`). AQE puede cambiar el join durante la ejecución.
-- Con Spark Connect (Databricks serverless o clusters compartidos) no existe `_jdf`. Ahí se usa `explain()`.
+- Before an action, with AQE the plan is the initial one (`AdaptiveSparkPlan isFinalPlan=false`). AQE may change the join at runtime.
+- With Spark Connect (Databricks serverless or shared clusters) `_jdf` doesn't exist. Use `explain()` there.
 
-## Qué es `_jdf`
+## What `_jdf` is
 
-`_jdf` no transforma el DataFrame: es un atributo (sin paréntesis) que guarda la referencia al objeto Java real. Spark corre en la JVM, y PySpark es una capa fina que le pasa las órdenes.
+`_jdf` doesn't transform the DataFrame: it is an attribute (no parentheses) holding the reference to the real Java object. Spark runs in the JVM, and PySpark is a thin layer that passes commands to it.
 
-> **Diagrama:** El DataFrame de Python solo guarda una referencia; el trabajo lo hace la JVM. _Pendiente de redibujar en Mermaid._
+> **Diagram:** The Python DataFrame only holds a reference; the JVM does the work. _Pending: redraw in Mermaid._
 
-- **Objeto real:** un `Dataset[Row]` en la JVM. En Scala, `DataFrame` es otro nombre para `Dataset[Row]`. Ahí viven el plan, Catalyst y `queryExecution()`.
-- **DataFrame de Python:** un control remoto que guarda la dirección de ese objeto en `_jdf`.
-- **Py4J:** el puente que deja a Python llamar métodos de objetos Java.
+- **Real object:** a `Dataset[Row]` in the JVM. In Scala, `DataFrame` is another name for `Dataset[Row]`. The plan, Catalyst and `queryExecution()` live there.
+- **Python DataFrame:** a remote control that stores that object's address in `_jdf`.
+- **Py4J:** the bridge that lets Python call methods on Java objects.
 
-PySpark usa `_jdf` en cada operación. Simplificado, así está implementado `filter`:
+PySpark uses `_jdf` in every operation. Simplified, this is how `filter` is implemented:
 
 ```python
 def filter(self, condition):
-    jdf = self._jdf.filter(condition._jc)    # la JVM hace el filter
-    return DataFrame(jdf, self.sparkSession)  # se envuelve en un DataFrame Python nuevo
+    jdf = self._jdf.filter(condition._jc)    # the JVM does the filter
+    return DataFrame(jdf, self.sparkSession)  # wrapped in a new Python DataFrame
 ```
 
-`normal._jdf.queryExecution()` usa ese mismo acceso para llamar un método Java que PySpark no expone en su API pública. El guion bajo indica que es interno: puede cambiar entre versiones y no existe con Spark Connect, donde Python habla con un servidor remoto en vez de una JVM local.
+`normal._jdf.queryExecution()` uses that same access to call a Java method PySpark doesn't expose in its public API. The underscore marks it as internal: it can change between versions and doesn't exist with Spark Connect, where Python talks to a remote server instead of a local JVM.

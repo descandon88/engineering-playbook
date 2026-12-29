@@ -1,152 +1,155 @@
 ---
-title: "Prácticas"
+title: "Practice"
 domain: databricks
 type: interview
-level: básico
+level: basic
 source: "dataexpert.io"
-tags: [practica, quiz, lakehouse, compute, delta-lake]
+tags: [practice, quiz, lakehouse, compute, delta-lake]
+lang: en
 ---
 
-# Prácticas
+**English** | [Español](dataexpert-quizzes.es.md)
 
-Fuente: dataexpert.io, quizzes del curso Mastering Databricks. Preguntas traducidas y resumidas. Intentá responder antes de abrir cada respuesta.
+# Practice
+
+Source: dataexpert.io, quizzes from the Mastering Databricks course. Questions summarized. Try to answer before opening each answer.
 
 ## Lakehouse
 
-**1. ¿Por qué el diseño lakehouse ayuda a que haya un solo total confiable de órdenes?** (varias correctas)
+**1. Why does the lakehouse design help ensure there is only one trusted orders total?** (select all that apply)
 
-- A. Ya no hay una copia nocturna del lake al warehouse
-- B. Todos los jobs leen una sola tabla Delta en vez de copias separadas
-- C. Unity Catalog rastrea lineage y accesos de forma central
-- D. Bloquea que se guarden órdenes que llegan tarde
+- A. There is no longer a nightly copy from lake to warehouse
+- B. All jobs read from a single Delta table instead of separate copies
+- C. Unity Catalog tracks lineage and access centrally
+- D. It blocks late-arriving orders from being stored
 
-<details><summary>Respuesta</summary>
+<details><summary>Answer</summary>
 
-A y B seguro: eliminan la segunda copia de los datos. C está en duda: hace el total verificable, pero no evita copias; falta confirmar con la corrección oficial. D es falsa: descartar datos tardíos daría un total incorrecto.
+A and B for sure: they remove the second copy of the data. C is uncertain: it makes the total verifiable but doesn't prevent copies; the official answer still needs to be confirmed. D is false: dropping late data would produce a wrong total.
 
 </details>
 
-**2. ¿Qué cuatro tipos de trabajo corren sobre el mismo motor Spark en el lakehouse?** (varias correctas)
+**2. Which four types of work run on the same Spark engine in the lakehouse?** (select all that apply)
 
-- A. Dashboards de BI
-- B. Streaming (conteos en vivo a medida que llegan órdenes)
-- C. OLTP transaccional para el front-end de la tienda
+- A. BI dashboards
+- B. Streaming (live counts as orders arrive)
+- C. Transactional OLTP for the shop's front end
 - D. ETL
-- E. Modelos de machine learning
+- E. Machine learning models
 
-<details><summary>Respuesta</summary>
+<details><summary>Answer</summary>
 
-A, B, D y E. C es falsa: OLTP necesita respuestas en milisegundos para operaciones chicas; Spark es un motor analítico (OLAP).
-
-</details>
-
-**3. ¿Cuándo alcanzaría un warehouse tradicional solo, sin lakehouse?** (una correcta)
-
-- A. Cuando streaming y batch deben compartir las mismas tablas
-- B. Cuando los datos solo alimentan un dashboard estable de las 9 y casi no cambian de forma
-- C. Cuando muchos equipos necesitan datos crudos para ciencia de datos y ML
-- D. Cuando hay varias fuentes de órdenes como web, app y tienda
-
-<details><summary>Respuesta</summary>
-
-B. Un warehouse alcanza para un caso de BI simple con schema fijo. Las otras opciones describen necesidades del lakehouse.
+A, B, D and E. C is false: OLTP needs millisecond responses for small operations; Spark is an analytical (OLAP) engine.
 
 </details>
 
-## Compute en Databricks
+**3. When might a traditional warehouse alone be enough, without a lakehouse?** (single choice)
 
-**4. ¿Qué afirmaciones sobre classic compute (la “van”) son verdaderas?** (varias correctas)
+- A. When streaming and batch workloads must share the same tables
+- B. When data only feeds a single stable 9 a.m. dashboard and rarely changes shape
+- C. When many teams need raw data for data science and ML
+- D. When there are multiple order sources like website, app and store
 
-- A. Tiene un tipo all-purpose para celdas interactivas y un tipo job para ejecuciones automáticas
-- B. Lo creás, configurás y mantenés vos
-- C. Nunca necesita configuración tuya
-- D. Solo corre consultas SQL y analítica
-- E. Sigue cobrando estacionado sin uso hasta que se auto-termina
+<details><summary>Answer</summary>
 
-<details><summary>Respuesta</summary>
-
-A, B y E. C describe a serverless y D al SQL Warehouse: las opciones falsas describen a otro tipo de compute.
+B. A warehouse is enough for a simple BI case with a fixed schema. The other options describe lakehouse needs.
 
 </details>
 
-**5. ¿En qué se diferencia serverless (el “taxi”) de classic (la “van”)?** (varias correctas)
+## Compute in Databricks
 
-- A. Classic compute es solo para consultas SQL
-- B. Serverless puede no estar disponible en todos los workspaces
-- C. Serverless lo provee y administra Databricks
-- D. Serverless siempre requiere configurar el cluster a mano
-- E. Classic requiere que manejes la configuración y el ciclo de vida
+**4. Which statements about classic compute (the "van") are true?** (select all that apply)
 
-<details><summary>Respuesta</summary>
+- A. It has an all-purpose kind for interactive cells and a job kind for automated runs
+- B. You create, set up and look after it yourself
+- C. It never needs any configuration from you
+- D. It only runs SQL queries and analytics
+- E. It keeps billing while parked idle until it auto-terminates
 
-B, C y E. B depende de región, plan y habilitación del administrador. Pista: “may not” suele ser verdadera; “always” y “only” suelen ser falsas.
+<details><summary>Answer</summary>
 
-</details>
-
-**6. Configurás auto-terminate en 30 minutos en un cluster classic y te vas a almorzar justo después de una ejecución. ¿Qué pasa?** (una correcta)
-
-- A. El cluster cobra hasta 30 minutos inactivo y después se apaga solo
-- B. Sigue encendido y cobrando hasta que lo pares a mano
-- C. El notebook y todo su código se borran a los 30 minutos
-- D. Deja de cobrar apenas dejás de escribir
-
-<details><summary>Respuesta</summary>
-
-A. El notebook vive en el workspace y no se toca; lo que se pierde es el estado en memoria.
+A, B and E. C describes serverless and D the SQL Warehouse: the false options describe another compute type.
 
 </details>
 
-**7. ¿Qué afirmaciones sobre mezclar Python y SQL en notebooks son verdaderas?** (varias correctas)
+**5. How does serverless (the "taxi") differ from classic (the "van")?** (select all that apply)
 
-- A. Empezar una celda con `%sql` la ejecuta en SQL aunque el notebook sea de Python
-- B. El puente `_sqldf` existe solo en serverless y classic, no en SQL warehouses
-- C. Las variables de Python se ven directamente en las celdas SQL
-- D. En un SQL warehouse igual podés obtener `_sqldf` en Python
-- E. El resultado de una celda `%sql` queda en Python como un DataFrame llamado `_sqldf`
+- A. Classic compute is only for SQL queries
+- B. Serverless may not be available in every workspace
+- C. Serverless is provided and managed by Databricks
+- D. Serverless always requires manual cluster setup
+- E. Classic requires you to manage setup and lifecycle yourself
 
-<details><summary>Respuesta</summary>
+<details><summary>Answer</summary>
 
-A, B y E. C es falsa: para pasar valores se usan vistas temporales o parámetros como `:b`. D es falsa: un SQL warehouse no tiene sesión de Python.
+B, C and E. B depends on region, plan and admin enablement. Tip: "may not" is usually true; "always" and "only" are usually false.
+
+</details>
+
+**6. You set auto-terminate to 30 minutes on a classic cluster and go to lunch right after a run. What happens?** (single choice)
+
+- A. The cluster bills for up to 30 idle minutes, then shuts itself off
+- B. It keeps running and billing until you stop it manually
+- C. The notebook and all its code are deleted after 30 minutes
+- D. It stops billing as soon as you stop typing
+
+<details><summary>Answer</summary>
+
+A. The notebook lives in the workspace and is untouched; what is lost is the in-memory state.
+
+</details>
+
+**7. Which statements about mixing Python and SQL in notebooks are true?** (select all that apply)
+
+- A. Starting a cell with `%sql` runs it in SQL even if the notebook's main language is Python
+- B. The `_sqldf` bridge exists only on serverless and classic compute, not on SQL warehouses
+- C. Plain Python variables are directly visible inside SQL cells
+- D. On a SQL warehouse you can still get `_sqldf` in Python
+- E. The result of a `%sql` cell is available in Python as a DataFrame named `_sqldf`
+
+<details><summary>Answer</summary>
+
+A, B and E. C is false: values are passed with temporary views or parameters like `:b`. D is false: a SQL warehouse has no Python session.
 
 </details>
 
 ## Delta Lake
 
-**8. Sobrescribís una tabla Delta con datos malos. ¿Qué afirmaciones sobre versiones y recuperación son verdaderas?** (varias correctas)
+**8. You overwrite a Delta table with bad data. Which statements about versions and recovery are true?** (select all that apply)
 
-- A. La versión anterior se borra para siempre de inmediato
-- B. Podés leer los datos originales consultando una versión anterior
-- C. `DESCRIBE HISTORY` muestra la operación original y el overwrite
-- D. El overwrite crea una versión nueva en el log de Delta
+- A. The previous version is permanently deleted immediately
+- B. You can read the original data by querying an earlier version
+- C. `DESCRIBE HISTORY` shows both the original and the overwrite operations
+- D. The overwrite creates a new version in the Delta log
 
-<details><summary>Respuesta</summary>
+<details><summary>Answer</summary>
 
-B, C y D. Los archivos viejos siguen en disco hasta que `VACUUM` los borre. Para volver atrás: `VERSION AS OF 0` o `RESTORE TABLE`.
-
-</details>
-
-**9. ¿Qué afirmaciones sobre crear y acceder a la misma tabla Delta con SQL y Python son correctas?** (varias correctas)
-
-- A. SQL y Python escriben los mismos archivos Parquet y el mismo log para una tabla
-- B. La tabla creada desde SQL y la de Python son distintas si tienen el mismo nombre
-- C. `orders` se puede crear desde SQL o Python y el resultado es el mismo tipo de tabla Delta
-- D. SQL y Python son dos puertas distintas a la misma tabla
-
-<details><summary>Respuesta</summary>
-
-A, C y D. D es la analogía de la lección (“two doors, same table”): cambia la forma de entrar, no la tabla.
+B, C and D. Old files stay on disk until `VACUUM` removes them. To go back: `VERSION AS OF 0` or `RESTORE TABLE`.
 
 </details>
 
-**10. ¿Qué afirmaciones sobre el historial y VACUUM en Delta Lake son correctas?** (varias correctas)
+**9. Which statements about creating and accessing the same Delta table via SQL and Python are accurate?** (select all that apply)
 
-- A. Se puede consultar una versión anterior mientras sus archivos existan
-- B. Cada escritura crea una versión nueva que aparece en `DESCRIBE HISTORY`
-- C. El historial es lo mismo que un backup de largo plazo
-- D. `VACUUM` borra los archivos que la tabla ya no referencia cuando superan los 7 días de retención por defecto
+- A. SQL and Python write the same Parquet files and Delta log for a given table
+- B. The table created from SQL and the one from Python are different if they use the same name
+- C. `orders` can be created from SQL or Python and the result is the same kind of Delta table
+- D. SQL and Python are two different doors into the same table
 
-<details><summary>Respuesta</summary>
+<details><summary>Answer</summary>
 
-A, B y D. El historial dura lo que duren los archivos, y `VACUUM` decide cuánto duran: no es un backup.
+A, C and D. D is the lesson's analogy ("two doors, same table"): the way in changes, not the table.
+
+</details>
+
+**10. Which statements about history and VACUUM in Delta Lake are correct?** (select all that apply)
+
+- A. You can query an older version as long as its files still exist
+- B. Every write creates a new version that appears in `DESCRIBE HISTORY`
+- C. History is the same thing as a long-term backup
+- D. `VACUUM` deletes data files the table no longer references once they are older than the 7-day default retention
+
+<details><summary>Answer</summary>
+
+A, B and D. History lasts as long as the files do, and `VACUUM` decides how long that is: it isn't a backup.
 
 </details>

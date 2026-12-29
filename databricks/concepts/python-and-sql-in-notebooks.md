@@ -1,44 +1,47 @@
 ---
-title: "Mezclar Python y SQL en notebooks"
+title: "Mixing Python and SQL in notebooks"
 domain: databricks
 type: concept
-level: básico
+level: basic
 source: "dataexpert.io"
 tags: [notebooks, sql, python, _sqldf]
+lang: en
 ---
 
-# Mezclar Python y SQL en notebooks
+**English** | [Español](python-and-sql-in-notebooks.es.md)
 
-Fuente: dataexpert.io, quiz sobre notebooks con Python y SQL.
+# Mixing Python and SQL in notebooks
 
-Un notebook de Databricks puede alternar Python y SQL celda por celda, pero los dos lenguajes no comparten variables automáticamente. Los datos se pasan con puentes explícitos: `_sqldf` de SQL a Python, y vistas temporales o parámetros de Python a SQL.
+Source: dataexpert.io, quiz on notebooks with Python and SQL.
+
+A Databricks notebook can switch between Python and SQL cell by cell, but the two languages don't share variables automatically. Data is passed through explicit bridges: `_sqldf` from SQL to Python, and temporary views or parameters from Python to SQL.
 
 ## Magic commands
 
-`%sql`, `%python`, `%scala`, `%r` y `%md` al inicio de una celda cambian el lenguaje solo de esa celda, sin importar el lenguaje principal del notebook.
+`%sql`, `%python`, `%scala`, `%r` and `%md` at the start of a cell change the language of that cell only, regardless of the notebook's main language.
 
-## De SQL a Python: `_sqldf`
+## From SQL to Python: `_sqldf`
 
-- El resultado de la última celda `%sql` queda disponible en Python como un DataFrame llamado `_sqldf`.
-- Cada celda `%sql` nueva lo pisa. Para conservarlo: `df_zonas = _sqldf`.
-- Solo existe en compute de notebooks (serverless y classic), porque depende de que Python y SQL compartan la misma sesión de Spark. En un SQL warehouse no hay sesión de Python, así que no hay `_sqldf`.
+- The result of the last `%sql` cell is available in Python as a DataFrame named `_sqldf`.
+- Every new `%sql` cell overwrites it. To keep it: `df_zonas = _sqldf`.
+- It only exists on notebook compute (serverless and classic), because it depends on Python and SQL sharing the same Spark session. A SQL warehouse has no Python session, so there is no `_sqldf`.
 
-## De Python a SQL
+## From Python to SQL
 
-Una variable de Python no se ve dentro de una celda SQL: si se escribe `WHERE borough = mi_variable`, SQL la interpreta como una columna y falla. Hay dos formas de pasarla.
+A Python variable isn't visible inside a SQL cell: if you write `WHERE borough = mi_variable`, SQL reads it as a column and fails. There are two ways to pass it.
 
-Una vista temporal, para pasar un DataFrame:
+A temporary view, to pass a DataFrame:
 
 ```python
 df.createOrReplaceTempView("viajes_filtrados")
-# después, en una celda %sql: SELECT * FROM viajes_filtrados
+# then, in a %sql cell: SELECT * FROM viajes_filtrados
 ```
 
-Parámetros con nombre, para pasar un valor:
+Named parameters, to pass a value:
 
 ```python
 borough = "Manhattan"
 spark.sql("SELECT * FROM zonas WHERE Borough = :b", args={"b": borough})
 ```
 
-Los parámetros con nombre son más seguros que armar el texto con un f-string: evitan errores de comillas y la inyección de SQL.
+Named parameters are safer than building the text with an f-string: they avoid quoting errors and SQL injection.

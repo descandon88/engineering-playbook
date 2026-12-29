@@ -1,43 +1,46 @@
 ---
-title: "Delta Lake: fundamentos"
+title: "Delta Lake: fundamentals"
 domain: databricks
 type: concept
-level: básico
-source: "dataexpert.io (capítulo 3)"
-tags: [delta-lake, acid, versiones, time-travel]
+level: basic
+source: "dataexpert.io (chapter 3)"
+tags: [delta-lake, acid, versions, time-travel]
+lang: en
 ---
 
-# Delta Lake: fundamentos (capítulo 3)
+**English** | [Español](delta-lake-fundamentals.es.md)
 
-Fuente: dataexpert.io, capítulo 3, lección [Delta Lake Fundamentals: Your First Delta Table](https://learn.dataexpert.io/lesson/deltalakefundamentalsyourfirstdeltatable-79b02?view=read).
+# Delta Lake: fundamentals (chapter 3)
 
-El contenido de una tabla Delta lo define su registro de commits (`_delta_log`), no los archivos que haya en la carpeta. De esa idea salen la atomicidad, el historial de versiones y el time travel.
+Source: dataexpert.io, chapter 3, lesson [Delta Lake Fundamentals: Your First Delta Table](https://learn.dataexpert.io/lesson/deltalakefundamentalsyourfirstdeltatable-79b02?view=read).
 
-## Qué es Delta Lake
+A Delta table's contents are defined by its commit log (`_delta_log`), not by whatever files are in the folder. Atomicity, version history and time travel all follow from that idea.
 
-Delta Lake no es un formato de archivo nuevo, sino una capa de almacenamiento sobre Parquet:
+## What Delta Lake is
 
-- Las filas se guardan en archivos **Parquet** comunes (formato columnar).
-- Al lado, Delta agrega una carpeta **`_delta_log`** que funciona como libro de registro.
+Delta Lake isn't a new file format but a storage layer on top of Parquet:
 
-La lección lo explica con un depósito: las cajas en un estante no cuentan como inventario hasta que el libro registra que llegaron. Los archivos Parquet son las cajas y `_delta_log` es el libro.
+- Rows are stored in ordinary **Parquet** files (a columnar format).
+- Next to them, Delta adds a **`_delta_log`** folder that works as a ledger.
 
-Cada escritura sigue dos pasos:
+The lesson explains it with a warehouse: boxes on a shelf don't count as inventory until the ledger records that they arrived. The Parquet files are the boxes and `_delta_log` is the ledger.
 
-1. Guarda los archivos de datos.
-2. Agrega un archivo JSON numerado al log (`000...000.json`, `000...001.json`, etc.).
+Every write follows two steps:
 
-Un archivo del log equivale a un commit y a una versión de la tabla. Las versiones empiezan en 0 y suben con cada escritura.
+1. Save the data files.
+2. Add a numbered JSON file to the log (`000...000.json`, `000...001.json`, etc.).
 
-> **Diagrama:** La tabla es lo que dice el \_delta\_log, no lo que hay en la carpeta. _Pendiente de redibujar en Mermaid._
+One log file equals one commit and one version of the table. Versions start at 0 and increase with every write.
 
-## Atomicidad: la A de ACID
+> **Diagram:** The table is what the \_delta\_log says, not what is in the folder. _Pending: redraw in Mermaid._
 
-Una escritura entra completa o no entra. Si un job escribe 3 de 4 archivos y el cluster se cae antes de agregar el commit, la versión de la tabla no avanza: los lectores ven exactamente la versión anterior, como si el job nunca hubiera corrido. Una carpeta de Parquet sin log, en cambio, mostraría los archivos parciales.
+## Atomicity: the A in ACID
 
-## Crear una tabla Delta: SQL o Python
+A write either lands completely or not at all. If a job writes 3 of 4 files and the cluster crashes before the commit is added, the table version doesn't advance: readers see exactly the previous version, as if the job never ran. A Parquet folder with no log, by contrast, would show the partial files.
 
-Los dos caminos producen los mismos archivos Parquet y el mismo `_delta_log`. Se usa uno u otro, nunca ambos para la misma escritura.
+## Creating a Delta table: SQL or Python
+
+Both paths produce the same Parquet files and the same `_delta_log`. Use one or the other, never both for the same write.
 
 ```sql
 CREATE TABLE orders USING DELTA AS SELECT ...
@@ -45,29 +48,29 @@ CREATE TABLE orders USING DELTA AS SELECT ...
 
 ```python
 df.write.format("delta").saveAsTable("orders")
-spark.read.format("delta").load(location)   # leer desde su ubicación
+spark.read.format("delta").load(location)   # read from its location
 ```
 
-En Databricks Delta es el formato por defecto, así que `USING DELTA` se puede omitir. La primera escritura es la versión 0.
+In Databricks Delta is the default format, so `USING DELTA` can be omitted. The first write is version 0.
 
-## Verificar con DESCRIBE EXTENDED
+## Checking with DESCRIBE EXTENDED
 
-`DESCRIBE EXTENDED orders` muestra las columnas y, debajo, la información detallada de la tabla. Dos campos importan:
+`DESCRIBE EXTENDED orders` shows the columns and, below them, the detailed table information. Two fields matter:
 
-- **Provider:** debe decir `delta`. Si dice `parquet` o `csv`, es una tabla común sin log: no hay escrituras atómicas ni historial.
-- **Location:** la carpeta que contiene los archivos Parquet y `_delta_log`.
+- **Provider:** should say `delta`. If it says `parquet` or `csv`, it is a plain table with no log: no atomic writes and no history.
+- **Location:** the folder containing the Parquet files and `_delta_log`.
 
-## Overwrite no borra los datos anteriores
+## Overwrite doesn't delete earlier data
 
-Sobrescribir la tabla agrega una versión nueva al log. Los lectores ven las filas nuevas, pero los archivos de la versión anterior siguen en disco.
+Overwriting the table adds a new version to the log. Readers see the new rows, but the previous version's files stay on disk.
 
-| Comando | Qué hace |
+| Command | What it does |
 | --- | --- |
-| `df.write.format("delta").mode("overwrite").saveAsTable("orders")` | Sobrescribe desde Python: crea la versión 1 |
-| `INSERT OVERWRITE orders SELECT ...` | Sobrescribe desde SQL |
-| `DESCRIBE HISTORY orders` | Lista cada versión, la más nueva primero, con fecha y operación |
-| `SELECT * FROM orders VERSION AS OF 0` | Lee la tabla como estaba en la versión 0 (*time travel*) |
+| `df.write.format("delta").mode("overwrite").saveAsTable("orders")` | Overwrites from Python: creates version 1 |
+| `INSERT OVERWRITE orders SELECT ...` | Overwrites from SQL |
+| `DESCRIBE HISTORY orders` | Lists every version, newest first, with timestamp and operation |
+| `SELECT * FROM orders VERSION AS OF 0` | Reads the table as it was at version 0 (*time travel*) |
 
-## Límites del time travel
+## Limits of time travel
 
-El historial no es un backup. `VACUUM` borra los archivos que ya no referencia ninguna versión actual y que superan el período de retención (7 días por defecto). Después de eso, `VERSION AS OF` sobre esas versiones falla. Lo que Delta garantiza es corrección al leer: nadie ve una tabla escrita a medias.
+History isn't a backup. `VACUUM` deletes files no longer referenced by any current version once they exceed the retention period (7 days by default). After that, `VERSION AS OF` on those versions fails. What Delta guarantees is correctness at read time: nobody sees a half-written table.

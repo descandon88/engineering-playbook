@@ -1,35 +1,38 @@
 ---
-title: "Cómo leer un plan físico con explain()"
+title: "Reading a physical plan with explain()"
 domain: spark
 type: concept
-level: intermedio
+level: intermediate
 source: "claude"
-tags: [explain, catalyst, plan-fisico]
+tags: [explain, catalyst, physical-plan]
+lang: en
 ---
 
-# Cómo leer un plan físico con explain()
+**English** | [Español](reading-physical-plans.es.md)
 
-`plan.explain(mode="formatted")` muestra lo que Spark realmente va a ejecutar después de optimizar. Cada `Exchange` es un shuffle y separa dos stages. El plan se lee de abajo hacia arriba.
+# Reading a physical plan with explain()
 
-> **Diagrama:** Dos shuffles cortan la consulta en tres stages. _Pendiente de redibujar en Mermaid._
+`plan.explain(mode="formatted")` shows what Spark will actually run after optimizing. Each `Exchange` is a shuffle and separates two stages. Read the plan from bottom to top.
 
-| Operador | Qué indica |
+> **Diagram:** Two shuffles split the query into three stages. _Pending: redraw in Mermaid._
+
+| Operator | What it tells you |
 | --- | --- |
-| `Scan csv` + `ReadSchema` | Columnas que realmente se leen. Si solo aparece `Borough`, Catalyst descartó las demás (*column pruning*) |
-| `Filter` | El filtro, con un `isnotnull(...)` que Spark agrega solo |
-| `HashAggregate` (partial) | Cada partición cuenta lo suyo antes del shuffle, así viajan pocos datos |
-| `Exchange hashpartitioning(col, 200)` | Shuffle por clave, típico de `groupBy` y `join` |
-| `HashAggregate` (final) | Combina los conteos parciales después del shuffle |
-| `Exchange rangepartitioning(...)` | Shuffle por rangos, típico de `orderBy` |
-| `Sort` | Orden dentro de cada partición después del reparto por rangos |
-| `AdaptiveSparkPlan` | AQE activo: puede juntar las 200 particiones en pocas si hay pocos datos |
+| `Scan csv` + `ReadSchema` | Columns actually read. If only `Borough` appears, Catalyst dropped the rest (*column pruning*) |
+| `Filter` | The filter, plus an `isnotnull(...)` that Spark adds on its own |
+| `HashAggregate` (partial) | Each partition counts its own data before the shuffle, so little data travels |
+| `Exchange hashpartitioning(col, 200)` | Shuffle by key, typical of `groupBy` and `join` |
+| `HashAggregate` (final) | Combines the partial counts after the shuffle |
+| `Exchange rangepartitioning(...)` | Range shuffle, typical of `orderBy` |
+| `Sort` | Sorting within each partition after the range split |
+| `AdaptiveSparkPlan` | AQE is on: it can merge the 200 partitions into a few if there is little data |
 
-El 200 es el valor por defecto de `spark.sql.shuffle.partitions`.
+200 is the default value of `spark.sql.shuffle.partitions`.
 
-## Qué hace Catalyst antes de ejecutar
+## What Catalyst does before running
 
-- **Column pruning:** elimina las columnas que no se usan, como `zona_upper` en el ejemplo.
-- **Predicate pushdown:** mueve los filtros lo más cerca posible de la lectura.
-- **Agregación en dos fases:** parcial antes del shuffle y final después.
+- **Column pruning:** removes unused columns, like `zona_upper` in the example.
+- **Predicate pushdown:** moves filters as close to the read as possible.
+- **Two-phase aggregation:** partial before the shuffle and final after it.
 
-Ejercicio para verlo: cambiar `col("Zone")` por `upper(col("Zone"))`, agregar `"zona_upper"` al `groupBy` y volver a correr `explain()`. La columna pasa a aparecer en el `ReadSchema` y en el `Exchange`.
+Exercise to see it: change `col("Zone")` to `upper(col("Zone"))`, add `"zona_upper"` to the `groupBy` and run `explain()` again. The column now shows up in the `ReadSchema` and in the `Exchange`.

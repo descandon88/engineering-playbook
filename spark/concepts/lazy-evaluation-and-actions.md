@@ -1,15 +1,18 @@
 ---
-title: "Lazy evaluation y acciones"
+title: "Lazy evaluation and actions"
 domain: spark
 type: concept
-level: básico
+level: basic
 source: "claude"
-tags: [lazy-evaluation, acciones, collect]
+tags: [lazy-evaluation, actions, collect]
+lang: en
 ---
 
-# Lazy evaluation y acciones
+**English** | [Español](lazy-evaluation-and-actions.es.md)
 
-Spark no ejecuta las transformaciones en el momento en que se escriben: arma un plan y lo ejecuta recién cuando una acción lo necesita. Por eso definir transformaciones tarda fracciones de milisegundo y la acción concentra todo el tiempo.
+# Lazy evaluation and actions
+
+Spark doesn't run transformations when you write them: it builds a plan and only executes it when an action needs it. That's why defining transformations takes a fraction of a millisecond and the action takes all the time.
 
 ```python
 plan = (
@@ -19,35 +22,35 @@ plan = (
     .agg(count("*").alias("zonas"))
     .orderBy(col("zonas").desc())                # wide
 )
-resultado = plan.collect()                       # acción: acá se ejecuta
+resultado = plan.collect()                       # action: this is where it runs
 ```
 
-Esperar a la acción le da a Spark el plan completo, y así puede optimizarlo antes de ejecutar: descartar columnas que no se usan, mover filtros cerca de la lectura y decidir dónde hacen falta shuffles.
+Waiting for the action gives Spark the complete plan, so it can optimize before running: drop unused columns, move filters close to the read and decide where shuffles are needed.
 
-Ojo con un detalle de este código: `withColumn("zona_upper", col("Zone"))` copia la columna sin cambiarla. Para pasarla a mayúsculas hace falta `upper(col("Zone"))`, importando `upper` de `pyspark.sql.functions`.
+Watch out for one detail in this code: `withColumn("zona_upper", col("Zone"))` copies the column unchanged. To uppercase it you need `upper(col("Zone"))`, importing `upper` from `pyspark.sql.functions`.
 
-## Medir tiempos con `perf_counter()`
+## Measuring time with `perf_counter()`
 
-`time.perf_counter()` es un cronómetro de alta precisión. Devuelve segundos desde un punto arbitrario, así que solo sirve para restar dos mediciones. Es más preciso que `time.time()` y no se ve afectado si cambia el reloj del sistema.
+`time.perf_counter()` is a high-precision stopwatch. It returns seconds from an arbitrary point, so it is only useful for subtracting two readings. It is more precise than `time.time()` and isn't affected if the system clock changes.
 
 ```python
 t0 = time.perf_counter()                    # start
-# ... trabajo a medir ...
-ms = (time.perf_counter() - t0) * 1000      # stop, en milisegundos
+# ... work to measure ...
+ms = (time.perf_counter() - t0) * 1000      # stop, in milliseconds
 ```
 
-Para comparar dos cosas se reinicia el cronómetro con un nuevo `t0` antes de cada una. En el ejercicio, la primera medición (definir el plan) da casi 0 ms y la segunda (`collect()`) da cientos o miles: es la prueba numérica de la lazy evaluation.
+To compare two things, reset the stopwatch with a new `t0` before each one. In the exercise, the first reading (defining the plan) is almost 0 ms and the second (`collect()`) is hundreds or thousands: numeric proof of lazy evaluation.
 
-## `collect()` y otras acciones
+## `collect()` and other actions
 
-`collect()` hace dos cosas: dispara la ejecución del plan y trae todas las filas del resultado al driver como una lista de Python de objetos `Row`. A partir de ahí el resultado ya no es un DataFrame; se recorre con `for` y `row.asDict()` lo convierte en diccionario.
+`collect()` does two things: it triggers plan execution and brings every result row to the driver as a Python list of `Row` objects. From then on the result is no longer a DataFrame; you loop over it with `for`, and `row.asDict()` turns a row into a dictionary.
 
-| Acción | Devuelve | Cuándo usarla |
+| Action | Returns | When to use it |
 | --- | --- | --- |
-| `collect()` | Todas las filas al driver | Solo con resultados chicos |
-| `show(n)` | Imprime n filas (20 por defecto) | Mirar datos rápido |
-| `take(n)` | Lista con n filas | Inspeccionar una muestra |
-| `count()` | Cantidad de filas | Validar volúmenes |
-| `write` | Escribe a archivos o tablas | Guardar resultados grandes |
+| `collect()` | All rows to the driver | Only with small results |
+| `show(n)` | Prints n rows (20 by default) | Quick look at data |
+| `take(n)` | List with n rows | Inspect a sample |
+| `count()` | Number of rows | Validate volumes |
+| `write` | Writes to files or tables | Save large results |
 
-El riesgo de `collect()` es traer millones de filas a la memoria de una sola máquina: el driver se queda sin memoria y el job falla.
+The risk of `collect()` is pulling millions of rows into a single machine's memory: the driver runs out of memory and the job fails.
