@@ -32,7 +32,24 @@ Cada escritura sigue dos pasos:
 
 Un archivo del log equivale a un commit y a una versión de la tabla. Las versiones empiezan en 0 y suben con cada escritura.
 
-> **Diagrama:** La tabla es lo que dice el \_delta\_log, no lo que hay en la carpeta. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    subgraph LOC["Location de la tabla orders"]
+        subgraph PQ["Archivos Parquet: el estante"]
+            p1["parte-1.parquet"]
+            p2["parte-2.parquet"]
+            p3["parte-3.parquet<br/>sin commit tras un crash: invisible"]
+        end
+        subgraph LOG["_delta_log: el libro"]
+            v0["000...000.json<br/>versión 0"]
+            v1["000...001.json<br/>versión 1"]
+        end
+    end
+    v0 -->|referencia| p1
+    v1 -->|referencia| p2
+```
+
+*La tabla es lo que dice el _delta_log, no lo que hay en la carpeta.*
 
 ## Atomicidad: la A de ACID
 

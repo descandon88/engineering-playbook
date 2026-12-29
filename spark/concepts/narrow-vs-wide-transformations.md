@@ -17,7 +17,21 @@ There are two kinds of transformations, distinguished by which partitions each o
 - **Narrow:** each output partition depends on a single input partition (one to one). Each row is resolved on its own.
 - **Wide:** each output partition receives data from several input partitions (many to many). It requires a shuffle and starts a new stage.
 
-> **Diagram:** Wide transformations move data across partitions, which is why they shuffle. _Pending: redraw in Mermaid._
+```mermaid
+flowchart LR
+    subgraph Narrow["Narrow: one to one, no shuffle"]
+        direction TB
+        n1[P1] --> m1[P1]
+        n2[P2] --> m2[P2]
+        n3[P3] --> m3[P3]
+    end
+    subgraph Wide["Wide: many to many, shuffle and new stage"]
+        direction TB
+        w1[P1] & w2[P2] & w3[P3] --> x1[P1] & x2[P2] & x3[P3]
+    end
+```
+
+*Wide transformations move data across partitions, which is why they shuffle.*
 
 | Narrow (no shuffle) | Wide (shuffle) |
 | --- | --- |

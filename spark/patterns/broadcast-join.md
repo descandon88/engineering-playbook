@@ -24,7 +24,27 @@ In a regular join (*sort-merge join*) Spark shuffles both tables to line up the 
 2. It sends a full copy to every executor (*broadcast*).
 3. Each executor joins its partition of the large table with its local copy. The large table doesn't move.
 
-> **Diagram:** Only the small table travels; the trips stay put. _Pending: redraw in Mermaid._
+```mermaid
+flowchart TB
+    Z["Small table: zones<br/>265 rows, collected on the driver"]
+    Z -->|copy| E1
+    Z -->|copy| E2
+    Z -->|copy| E3
+    subgraph E1["Executor 1"]
+        t1["Trips: partition 1"]
+        z1["Copy of zones"]
+    end
+    subgraph E2["Executor 2"]
+        t2["Trips: partition 2"]
+        z2["Copy of zones"]
+    end
+    subgraph E3["Executor 3"]
+        t3["Trips: partition 3"]
+        z3["Copy of zones"]
+    end
+```
+
+*Only the small table travels; the trips stay put.*
 
 |  | Sort-merge join | Broadcast join |
 | --- | --- | --- |
@@ -93,7 +113,18 @@ With a `zones` table of a few KB, the join without a hint comes out as `Broadcas
 
 `_jdf` doesn't transform the DataFrame: it is an attribute (no parentheses) holding the reference to the real Java object. Spark runs in the JVM, and PySpark is a thin layer that passes commands to it.
 
-> **Diagram:** The Python DataFrame only holds a reference; the JVM does the work. _Pending: redraw in Mermaid._
+```mermaid
+flowchart LR
+    subgraph PY["Python process"]
+        DF["trips: PySpark DataFrame<br/>_jdf = reference to the Java object<br/>no data or plan of its own"]
+    end
+    subgraph JVM["JVM: the real Spark"]
+        DS["Dataset[Row]<br/>plan, Catalyst, queryExecution()"]
+    end
+    DF -->|Py4J| DS
+```
+
+*The Python DataFrame only holds a reference; the JVM does the work.*
 
 - **Real object:** a `Dataset[Row]` in the JVM. In Scala, `DataFrame` is another name for `Dataset[Row]`. The plan, Catalyst and `queryExecution()` live there.
 - **Python DataFrame:** a remote control that stores that object's address in `_jdf`.

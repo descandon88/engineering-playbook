@@ -14,7 +14,12 @@ lang: en
 
 Shuffles are implicit: there is no `df.shuffle()`. A wide transformation causes one, but the shuffle only happens when an action executes the plan.
 
-> **Diagram:** The shuffle is decided at planning time and happens at execution time. _Pending: redraw in Mermaid._
+```mermaid
+flowchart LR
+    A["1. groupBy()<br/>only recorded in the plan"] --> B["2. Action: collect()<br/>Catalyst inserts an Exchange"] --> C["3. Execution<br/>shuffle write, network, shuffle read"]
+```
+
+*The shuffle is decided at planning time and happens at execution time.*
 
 1. **When you write the transformation** (`groupBy("Borough")`), Spark only records in the logical plan that a grouping is needed. No data moves.
 2. **When you call an action**, Catalyst builds the physical plan. It sees that grouping by `Borough` requires all rows of each borough in the same partition, and since they aren't, it inserts an **`Exchange`** operator, the technical name for a shuffle.

@@ -14,7 +14,19 @@ lang: en
 
 A UDF (*User Defined Function*) applies a Python function to each row. It is slow because every row leaves the JVM for a Python process and comes back, and Catalyst can't optimize it. Native functions like `when()` handle most cases without that cost.
 
-> **Diagram:** when() stays in the JVM; a Python UDF makes a round trip. _Pending: redraw in Mermaid._
+```mermaid
+flowchart TB
+    subgraph W["when(): native expression"]
+        direction LR
+        a1["Rows in the JVM"] --> a2["CASE WHEN<br/>optimized by Catalyst"] --> a3["Result in the JVM"]
+    end
+    subgraph U["Python UDF"]
+        direction LR
+        b1["Rows in the JVM"] -->|serialize| b2["Python worker<br/>row by row, black box"] -->|deserialize| b3["Result in the JVM"]
+    end
+```
+
+*when() stays in the JVM; a Python UDF makes a round trip.*
 
 ## Python UDF
 

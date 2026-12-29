@@ -26,7 +26,22 @@ Spark splits data into partitions spread across executors. If you want total sal
 
 Every shuffle marks the boundary between two stages of the execution plan.
 
-> **Diagram:** A shuffle gathers all rows of each key into one partition. _Pending: redraw in Mermaid._
+```mermaid
+flowchart LR
+    subgraph Before["Before: mixed partitions"]
+        P1["Partition 1<br/>UY AR BR UY"]
+        P2["Partition 2<br/>AR BR UY AR"]
+        P3["Partition 3<br/>BR UY AR BR"]
+    end
+    subgraph After["After: grouped by key"]
+        A["Partition A<br/>UY UY UY UY"]
+        B["Partition B<br/>AR AR AR AR"]
+        C["Partition C<br/>BR BR BR BR"]
+    end
+    P1 & P2 & P3 --> A & B & C
+```
+
+*A shuffle gathers all rows of each key into one partition.*
 
 In a `groupBy("country")`, Spark can't sum Uruguay until every UY row is in the same partition. The crossing lines are the expensive part: the more data travels them, the slower the job.
 

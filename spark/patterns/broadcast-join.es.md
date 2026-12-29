@@ -24,7 +24,27 @@ En un join normal (*sort-merge join*) Spark hace shuffle de las dos tablas para 
 2. Envía una copia completa a cada executor (*broadcast*).
 3. Cada executor une su partición de la tabla grande con su copia local. La tabla grande no se mueve.
 
-> **Diagrama:** Solo viaja la tabla chica: los viajes no se mueven. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart TB
+    Z["Tabla chica: zonas<br/>265 filas, juntadas en el driver"]
+    Z -->|copia| E1
+    Z -->|copia| E2
+    Z -->|copia| E3
+    subgraph E1["Executor 1"]
+        t1["Viajes: partición 1"]
+        z1["Copia de zonas"]
+    end
+    subgraph E2["Executor 2"]
+        t2["Viajes: partición 2"]
+        z2["Copia de zonas"]
+    end
+    subgraph E3["Executor 3"]
+        t3["Viajes: partición 3"]
+        z3["Copia de zonas"]
+    end
+```
+
+*Solo viaja la tabla chica: los viajes no se mueven.*
 
 |  | Sort-merge join | Broadcast join |
 | --- | --- | --- |
@@ -93,7 +113,18 @@ Con `zones` de unos KB, el join sin hint sale como `BroadcastHashJoin`: Spark lo
 
 `_jdf` no transforma el DataFrame: es un atributo (sin paréntesis) que guarda la referencia al objeto Java real. Spark corre en la JVM, y PySpark es una capa fina que le pasa las órdenes.
 
-> **Diagrama:** El DataFrame de Python solo guarda una referencia; el trabajo lo hace la JVM. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    subgraph PY["Proceso Python"]
+        DF["trips: DataFrame de PySpark<br/>_jdf = referencia al objeto Java<br/>sin datos ni plan propios"]
+    end
+    subgraph JVM["JVM: el Spark real"]
+        DS["Dataset[Row]<br/>plan, Catalyst, queryExecution()"]
+    end
+    DF -->|Py4J| DS
+```
+
+*El DataFrame de Python solo guarda una referencia; el trabajo lo hace la JVM.*
 
 - **Objeto real:** un `Dataset[Row]` en la JVM. En Scala, `DataFrame` es otro nombre para `Dataset[Row]`. Ahí viven el plan, Catalyst y `queryExecution()`.
 - **DataFrame de Python:** un control remoto que guarda la dirección de ese objeto en `_jdf`.

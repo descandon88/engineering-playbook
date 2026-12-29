@@ -14,7 +14,12 @@ lang: es
 
 El shuffle es implícito: no existe un `df.shuffle()`. La transformación wide lo provoca, pero el shuffle recién ocurre cuando una acción ejecuta el plan.
 
-> **Diagrama:** El shuffle se decide al planificar y ocurre al ejecutar. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    A["1. groupBy()<br/>solo se anota en el plan"] --> B["2. Acción: collect()<br/>Catalyst inserta un Exchange"] --> C["3. Ejecución<br/>shuffle write, red, shuffle read"]
+```
+
+*El shuffle se decide al planificar y ocurre al ejecutar.*
 
 1. **Al escribir la transformación** (`groupBy("Borough")`), Spark solo anota en el plan lógico que hay que agrupar. No mueve datos.
 2. **Al llamar una acción**, Catalyst arma el plan físico. Detecta que para agrupar por `Borough` todas las filas de cada borough deben estar en la misma partición, y como no lo están, inserta un operador **`Exchange`**, el nombre técnico del shuffle.

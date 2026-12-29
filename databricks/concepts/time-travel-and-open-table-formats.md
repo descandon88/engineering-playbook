@@ -32,7 +32,15 @@ The lesson compares it to a bank statement: the balance isn't stored by itself, 
 
 The `DELETE` creates a new version with **remove** entries for each file. When the log is replayed, those entries cancel the earlier adds and the list ends up empty. The files remain on disk: removing a file from the log isn't deleting it from disk.
 
-> **Diagram:** DELETE hides the files; RESTORE adds them back. _Pending: redraw in Mermaid._
+```mermaid
+flowchart LR
+    V0["Version 0<br/>add files 1, 2, 3<br/>table: 3 files"] --> V1["Version 1<br/>add file 4<br/>table: 4 files"]
+    V1 --> V2["Version 2: DELETE<br/>remove files 1 to 4<br/>table: 0 files"]
+    V2 --> V3["Version 3: RESTORE<br/>add files 1 to 4<br/>table: 4 files"]
+    V2 -.- DISK[("Disk: files 1 to 4 remain in every version<br/>until VACUUM deletes those removed over 7 days ago")]
+```
+
+*DELETE hides the files; RESTORE adds them back.*
 
 ## Reading vs. fixing
 

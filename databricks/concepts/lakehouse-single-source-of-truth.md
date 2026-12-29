@@ -20,7 +20,21 @@ The lakehouse guarantees a single trusted total because it removes copies: every
 
 In the classic setup, data lands in the data lake and a nightly copy moves it to the warehouse for BI. That leaves two copies of the same table. If the copy fails, runs late or applies different logic, the BI report and the ML model can show different totals for the same day.
 
-> **Diagram:** One copy of the data gives one total. _Pending: redraw in Mermaid._
+```mermaid
+flowchart LR
+    subgraph Two["Before: two copies, two possible totals"]
+        direction TB
+        L["Data lake<br/>copy 1 of orders"] -->|nightly copy| WH["Warehouse<br/>copy 2 of orders"]
+    end
+    subgraph LH["Lakehouse: one copy, one total"]
+        direction TB
+        BI[BI] --> T["Delta table orders<br/>single copy"]
+        ML[ML] --> T
+        REP[Reports] --> T
+    end
+```
+
+*One copy of the data gives one total.*
 
 ## How the lakehouse solves it
 

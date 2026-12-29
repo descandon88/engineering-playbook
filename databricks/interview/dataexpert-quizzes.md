@@ -246,3 +246,46 @@ All four. Cleanup is time-based in Delta, manual in Iceberg and commit-count-bas
 A, C and D. B is the idea the chapter refutes from the start.
 
 </details>
+
+## Spark SQL and how queries run (chapter 5)
+
+Questions from the lesson's "Check yourself" sections.
+
+**18. You rewrite a slow SQL query as equivalent DataFrame code. Will it run faster?** (single choice)
+
+- A. Yes, DataFrame code always compiles to a leaner plan
+- B. No, both compile to the same logical plan, so runtime is unchanged
+- C. Yes, because DataFrame code skips the catalog lookup
+- D. Only if you also add `.cache()` to the DataFrame
+
+<details><summary>Answer</summary>
+
+B. Spark runs the optimizer's plan, not your text. Both APIs go through the SparkSession and the catalog and produce the same logical plan.
+
+</details>
+
+**19. You replace a plain `WHERE country = 'DE'` filter with a Python UDF that does the same check. What happens to performance?** (single choice)
+
+- A. No change: Catalyst treats UDFs and plain filters the same way
+- B. It gets faster because UDFs run closer to the data
+- C. It gets worse: the filter can no longer be pushed below the join or into the file reader
+- D. It gets faster because Python filters run before the catalog lookup
+
+<details><summary>Answer</summary>
+
+C. Catalyst can't read arbitrary Python, so predicate pushdown and file-reader pushdown don't fire and every row is read in full.
+
+</details>
+
+**20. The physical plan shows a sort-merge join with an exchange on both sides, even though one table is only 6 MB. What is the most likely explanation?** (single choice)
+
+- A. Sort-merge joins are always chosen over broadcast joins by default
+- B. Spark's size estimate for that table was wrong at planning time, so it skipped the broadcast
+- C. The table has too few columns to broadcast
+- D. AQE disabled broadcasting for tables under 10 MB
+
+<details><summary>Answer</summary>
+
+B. The physical plan is chosen from estimated sizes (statistics). A wrong estimate loses the broadcast; AQE may still fix it at runtime with real sizes.
+
+</details>

@@ -42,4 +42,4 @@ Only folders that already have content exist.
   - `dataexpert.io` (and the chapter): the Mastering Databricks course.
   - `claude`: explanations generated from exercises; check them against the official documentation.
   - `docs`: official documentation (Spark, Databricks, Python, etc.).
-- Pending diagrams are marked as `Diagram: ... Pending: redraw in Mermaid`.
+- Diagrams are written in **Mermaid**: they are plain text, so an agent can read them, and GitHub renders them. Draw your own diagrams instead of using screenshots of course material.

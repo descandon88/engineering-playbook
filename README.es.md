@@ -42,4 +42,4 @@ Solo existen las carpetas que ya tienen contenido.
   - `dataexpert.io` (y el capítulo): curso Mastering Databricks.
   - `claude`: explicaciones generadas a partir de ejercicios; conviene contrastarlas con la documentación oficial.
   - `docs`: documentación oficial (Spark, Databricks, Python, etc.).
-- Los diagramas pendientes están marcados como `Diagrama: ... Pendiente de redibujar en Mermaid`.
+- Los diagramas se escriben en **Mermaid**: son texto, así que un agente los puede leer, y GitHub los dibuja. Hacé diagramas propios en lugar de usar capturas del material de los cursos.

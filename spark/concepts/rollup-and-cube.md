@@ -14,7 +14,16 @@ lang: en
 
 `rollup` is a `groupBy` that also computes subtotals and a grand total in the same query. Subtotal and total rows carry `null` in the columns that were summarized.
 
-> **Diagram:** rollup adds a grand-total row with null in the grouped column. _Pending: redraw in Mermaid._
+```mermaid
+flowchart LR
+    R["Each input row<br/>e.g. Manhattan"] --> X["Expand<br/>one copy per level"]
+    X --> c1["Copy with the value<br/>Manhattan"]
+    X --> c2["Copy with null<br/>for the grand total"]
+    c1 & c2 --> H["HashAggregate<br/>after the shuffle"]
+    H --> O["Result<br/>one row per borough<br/>plus one null row = grand total"]
+```
+
+*rollup adds a grand-total row with null in the grouped column.*
 
 ```python
 (

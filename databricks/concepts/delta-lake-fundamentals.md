@@ -32,7 +32,24 @@ Every write follows two steps:
 
 One log file equals one commit and one version of the table. Versions start at 0 and increase with every write.
 
-> **Diagram:** The table is what the \_delta\_log says, not what is in the folder. _Pending: redraw in Mermaid._
+```mermaid
+flowchart LR
+    subgraph LOC["Location of the orders table"]
+        subgraph PQ["Parquet files: the shelf"]
+            p1["part-1.parquet"]
+            p2["part-2.parquet"]
+            p3["part-3.parquet<br/>no commit after a crash: invisible"]
+        end
+        subgraph LOG["_delta_log: the ledger"]
+            v0["000...000.json<br/>version 0"]
+            v1["000...001.json<br/>version 1"]
+        end
+    end
+    v0 -->|references| p1
+    v1 -->|references| p2
+```
+
+*The table is what the _delta_log says, not what is in the folder.*
 
 ## Atomicity: the A in ACID
 

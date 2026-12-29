@@ -26,7 +26,22 @@ Spark reparte los datos en particiones distribuidas entre executors. Si querés 
 
 Cada shuffle marca el límite entre dos stages del plan de ejecución.
 
-> **Diagrama:** El shuffle junta en una partición todas las filas de cada clave. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    subgraph Antes["Antes: particiones mezcladas"]
+        P1["Partición 1<br/>UY AR BR UY"]
+        P2["Partición 2<br/>AR BR UY AR"]
+        P3["Partición 3<br/>BR UY AR BR"]
+    end
+    subgraph Despues["Después: agrupadas por clave"]
+        A["Partición A<br/>UY UY UY UY"]
+        B["Partición B<br/>AR AR AR AR"]
+        C["Partición C<br/>BR BR BR BR"]
+    end
+    P1 & P2 & P3 --> A & B & C
+```
+
+*El shuffle junta en una partición todas las filas de cada clave.*
 
 En un `groupBy("pais")`, Spark no puede sumar Uruguay hasta que todas las filas UY están en la misma partición. Las líneas cruzadas son la parte cara: cuantos más datos las recorren, más lento el job.
 

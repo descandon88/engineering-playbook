@@ -14,7 +14,16 @@ lang: en
 
 `plan.explain(mode="formatted")` shows what Spark will actually run after optimizing. Each `Exchange` is a shuffle and separates two stages. Read the plan from bottom to top.
 
-> **Diagram:** Two shuffles split the query into three stages. _Pending: redraw in Mermaid._
+```mermaid
+flowchart TB
+    S1["Stage 1<br/>Scan csv, Filter, partial HashAggregate"] --> E1["Exchange: shuffle for groupBy<br/>hashpartitioning(Borough, 200)"]
+    E1 --> S2["Stage 2<br/>final HashAggregate by Borough"]
+    S2 --> E2["Exchange: shuffle for orderBy<br/>rangepartitioning(zonas DESC, 200)"]
+    E2 --> S3["Stage 3<br/>Sort descending"]
+    S3 --> DR["Driver: collect()<br/>receives a list of Row"]
+```
+
+*Two shuffles split the query into three stages.*
 
 | Operator | What it tells you |
 | --- | --- |

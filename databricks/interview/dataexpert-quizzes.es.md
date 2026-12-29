@@ -245,3 +245,46 @@ Las cuatro. La limpieza es por tiempo en Delta, manual en Iceberg y por cantidad
 A, C y D. B es la idea que el capítulo desmiente desde el principio.
 
 </details>
+
+## Spark SQL y cómo se ejecutan las consultas (capítulo 5)
+
+Preguntas de las secciones "Check yourself" de la lección.
+
+**18. Reescribís una consulta SQL lenta como código de DataFrame equivalente. ¿Va a correr más rápido?** (una correcta)
+
+- A. Sí, el código de DataFrame siempre compila a un plan más liviano
+- B. No, los dos compilan al mismo plan lógico, así que el tiempo no cambia
+- C. Sí, porque el código de DataFrame se salta la búsqueda en el catálogo
+- D. Solo si además agregás `.cache()` al DataFrame
+
+<details><summary>Respuesta</summary>
+
+B. Spark ejecuta el plan del optimizador, no tu texto. Las dos APIs pasan por la SparkSession y el catálogo y producen el mismo plan lógico.
+
+</details>
+
+**19. Reemplazás un filtro simple `WHERE country = 'DE'` por una UDF de Python que hace el mismo chequeo. ¿Qué pasa con el rendimiento?** (una correcta)
+
+- A. Nada cambia: Catalyst trata igual las UDF y los filtros simples
+- B. Mejora, porque las UDF corren más cerca de los datos
+- C. Empeora: el filtro ya no se puede bajar por debajo del join ni pasar al lector de archivos
+- D. Mejora, porque los filtros de Python corren antes de la búsqueda en el catálogo
+
+<details><summary>Respuesta</summary>
+
+C. Catalyst no puede leer Python arbitrario, así que no se aplican el predicate pushdown ni el pushdown al lector, y se leen todas las filas completas.
+
+</details>
+
+**20. El plan físico muestra un sort-merge join con un exchange en cada lado, aunque una tabla pesa solo 6 MB. ¿Cuál es la explicación más probable?** (una correcta)
+
+- A. Por defecto siempre se elige sort-merge join antes que broadcast join
+- B. La estimación de tamaño de esa tabla era errónea al planificar, así que Spark no hizo broadcast
+- C. La tabla tiene muy pocas columnas para hacer broadcast
+- D. AQE desactivó el broadcast para tablas de menos de 10 MB
+
+<details><summary>Respuesta</summary>
+
+B. El plan físico se elige con tamaños estimados (estadísticas). Una estimación errónea pierde el broadcast; AQE todavía puede corregirlo en ejecución con los tamaños reales.
+
+</details>

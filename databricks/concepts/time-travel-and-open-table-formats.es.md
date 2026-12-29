@@ -32,7 +32,15 @@ La lección lo compara con un extracto bancario: el saldo no se guarda solo, es 
 
 El `DELETE` crea una versión nueva con entradas **remove** para cada archivo. Al reproducir el log, esas entradas cancelan los add anteriores y la lista queda vacía. Los archivos siguen en disco: quitar un archivo del log no es borrarlo del disco.
 
-> **Diagrama:** El DELETE oculta los archivos; RESTORE los vuelve a agregar. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    V0["Versión 0<br/>add archivos 1, 2, 3<br/>tabla: 3 archivos"] --> V1["Versión 1<br/>add archivo 4<br/>tabla: 4 archivos"]
+    V1 --> V2["Versión 2: DELETE<br/>remove archivos 1 a 4<br/>tabla: 0 archivos"]
+    V2 --> V3["Versión 3: RESTORE<br/>add archivos 1 a 4<br/>tabla: 4 archivos"]
+    V2 -.- DISK[("Disco: los archivos 1 a 4 siguen en todas las versiones<br/>hasta que VACUUM borra los removidos hace más de 7 días")]
+```
+
+*El DELETE oculta los archivos; RESTORE los vuelve a agregar.*
 
 ## Leer vs. arreglar
 

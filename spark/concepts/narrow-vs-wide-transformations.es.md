@@ -17,7 +17,21 @@ Hay dos tipos de transformaciones, y se distinguen por de qué particiones neces
 - **Narrow (estrecha):** cada partición de salida depende de una sola partición de entrada (relación 1 a 1). Cada fila se resuelve sola.
 - **Wide (ancha):** cada partición de salida recibe datos de varias particiones de entrada (muchos a muchos). Requiere shuffle y abre un stage nuevo.
 
-> **Diagrama:** Las wide cruzan datos entre particiones y por eso hacen shuffle. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    subgraph Narrow["Narrow: 1 a 1, sin shuffle"]
+        direction TB
+        n1[P1] --> m1[P1]
+        n2[P2] --> m2[P2]
+        n3[P3] --> m3[P3]
+    end
+    subgraph Wide["Wide: muchos a muchos, shuffle y nuevo stage"]
+        direction TB
+        w1[P1] & w2[P2] & w3[P3] --> x1[P1] & x2[P2] & x3[P3]
+    end
+```
+
+*Las wide cruzan datos entre particiones y por eso hacen shuffle.*
 
 | Narrow (sin shuffle) | Wide (con shuffle) |
 | --- | --- |

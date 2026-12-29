@@ -14,7 +14,16 @@ lang: es
 
 `rollup` es un `groupBy` que además calcula subtotales y un gran total en la misma consulta. Las filas de subtotal y total llevan `null` en las columnas que se resumieron.
 
-> **Diagrama:** rollup agrega una fila de gran total con null en la columna. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    R["Cada fila de entrada<br/>ej. Manhattan"] --> X["Expand<br/>una copia por nivel"]
+    X --> c1["Copia con el valor<br/>Manhattan"]
+    X --> c2["Copia con null<br/>para el gran total"]
+    c1 & c2 --> H["HashAggregate<br/>después del shuffle"]
+    H --> O["Resultado<br/>una fila por borough<br/>más una fila null = gran total"]
+```
+
+*rollup agrega una fila de gran total con null en la columna.*
 
 ```python
 (

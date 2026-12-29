@@ -34,7 +34,21 @@ spark = (
 | `.getOrCreate()` | Devuelve la sesión si ya existe, o crea una nueva |
 | `spark.stop()` | Cierra la sesión y libera recursos. En Databricks no se usa |
 
-> **Diagrama:** Con local\[\*\] driver y executor comparten una sola máquina. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    CSV[("Archivo CSV")] --> M
+    subgraph M["Tu máquina con local[*]: un solo proceso JVM"]
+        D["Driver<br/>planifica y coordina"] --> E
+        subgraph E["Executor: un hilo por core"]
+            c1[Core 1]
+            c2[Core 2]
+            c3[Core 3]
+            cn["Core ..."]
+        end
+    end
+```
+
+*Con local[*] driver y executor comparten una sola máquina.*
 
 En un cluster real, el driver y los executors están en máquinas distintas, y el shuffle viaja por la red entre ellas. En local todo ocurre en un solo proceso, pero la lógica de stages y shuffles es la misma.
 

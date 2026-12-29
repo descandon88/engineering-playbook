@@ -20,7 +20,21 @@ El lakehouse garantiza un único total confiable porque elimina las copias: todo
 
 En el esquema clásico, los datos llegan al data lake y una copia nocturna los lleva al warehouse para BI. Quedan dos copias de la misma tabla. Si la copia falla, se atrasa o aplica otra lógica, el reporte de BI y el modelo de ML pueden dar totales distintos para el mismo día.
 
-> **Diagrama:** Una sola copia de los datos da un solo total. _Pendiente de redibujar en Mermaid._
+```mermaid
+flowchart LR
+    subgraph Two["Antes: dos copias, dos totales posibles"]
+        direction TB
+        L["Data lake<br/>copia 1 de orders"] -->|copia nocturna| WH["Warehouse<br/>copia 2 de orders"]
+    end
+    subgraph LH["Lakehouse: una copia, un total"]
+        direction TB
+        BI[BI] --> T["Tabla Delta orders<br/>única copia"]
+        ML[ML] --> T
+        REP[Reportes] --> T
+    end
+```
+
+*Una sola copia de los datos da un solo total.*
 
 ## Cómo lo resuelve el lakehouse
 
