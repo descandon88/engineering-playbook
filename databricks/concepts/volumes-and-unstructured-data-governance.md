@@ -118,3 +118,7 @@ WHERE service_name = 'unityCatalog'
 ## Takeaway
 
 Design the rooms before handing out keys: separate sensitive files into their own volume, grant per volume, tag what is sensitive, and know that the audit log proves access to the room, not to each file.
+
+## Related
+
+- [Unity Catalog: governing data and AI](unity-catalog-governing-data-and-ai.md) (chapter 8): the catalog → schema → object path and usage grants that volumes rely on.

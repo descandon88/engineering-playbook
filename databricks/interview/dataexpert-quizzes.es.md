@@ -425,11 +425,121 @@ B. Un shuffle read mucho mayor en una sola task significa que una clave concentr
 
 </details>
 
+Preguntas del quiz (las preguntas 4 y 5 del quiz todavía no están registradas):
+
+**31. Según la analogía de la lección, ¿por qué el código de DataFrame parece rápido hasta que llamás a `show()`?** (una correcta)
+
+- A. Porque el cluster está inactivo hasta que `show()` lo despierta
+- B. Porque las transformaciones son lazy y solo planifican el trabajo sin tocar los datos
+- C. Porque `show()` primero compila el código de PySpark a Python
+- D. Porque Spark cachea todos los datos automáticamente antes de `show()`
+
+<details><summary>Respuesta</summary>
+
+B. Las transformaciones solo agregan renglones a la comanda; la acción la dispara. D está al revés: antes de la acción no se leyó ninguna fila, y el caché nunca es automático.
+
+</details>
+
+**32. ¿Qué líneas del ejemplo son transformaciones (no acciones)?** (varias correctas)
+
+- A. Mostrar los resultados
+- B. Filtrar por un país
+- C. Agrupar por cliente y contar
+- D. Seleccionar dos columnas
+
+<details><summary>Respuesta</summary>
+
+B, C y D. `show` es la acción. Ojo: `groupBy(...).count()` es una transformación (devuelve un DataFrame), pero `df.count()` solo es una acción (devuelve un número).
+
+</details>
+
+**33. ¿Qué describe mejor una transformación narrow según la explicación de la lección?** (una correcta)
+
+- A. Una transformación que siempre termina más rápido que las wide
+- B. Una transformación donde cada partición se procesa de forma independiente, sin mover filas
+- C. Una transformación que lee solo un subconjunto de particiones del disco
+- D. Una transformación que reduce la cantidad de particiones
+
+<details><summary>Respuesta</summary>
+
+B. Narrow significa que no hay intercambio de datos entre particiones; `filter` y `select` igual leen todas las filas. C describe el partition pruning y D describe `coalesce`.
+
+</details>
+
+**34. En la Spark UI, ¿cómo aparece un shuffle y cómo se relacionan los stages con él?** (varias correctas)
+
+- A. El groupBy del ejemplo es justo donde el job se divide en stages
+- B. Los stages solo los crean las acciones, no los shuffles
+- C. Cada stage termina en un shuffle y uno nuevo empieza después
+- D. Un shuffle aparece como un "exchange" en el plan y divide el job en stages
+
+<details><summary>Respuesta</summary>
+
+A, C y D. Una acción crea un job; los shuffles cortan el job en stages; cada stage se divide en tasks, una por partición.
+
+</details>
+
+**35. ¿Qué síntoma en la Spark UI indica skew durante un paso wide como un join?** (una correcta)
+
+- A. Todas las tasks duran lo mismo y leen tamaños parecidos del shuffle
+- B. Una task tarda mucho más que las otras y tiene un shuffle read mucho mayor
+- C. El stage no tiene shuffle read
+- D. La cantidad de tasks siempre es exactamente 200
+
+<details><summary>Respuesta</summary>
+
+B. Una clave concentra las filas, así que una task hace la mayor parte del trabajo y el stage espera por ella.
+
+</details>
+
+## Unity Catalog: gobierno de datos e IA (capítulo 8)
+
+Preguntas de las secciones "Check yourself" de la lección.
+
+**36. Existe `GRANT SELECT ON TABLE sales.orders.invoices TO analysts`, pero las consultas siguen fallando. Después ejecutás `REVOKE USE CATALOG ON CATALOG sales FROM analysts`. ¿Qué pasa con el permiso SELECT sobre invoices?** (una correcta)
+
+- A. Empieza a funcionar enseguida, porque USE CATALOG no tiene relación con SELECT
+- B. Deja de importar: los analistas ya no llegan a ninguna tabla de sales, incluida invoices, más allá del permiso SELECT
+- C. Solo afecta a las tablas nuevas creadas después del revoke
+- D. Se convierte automáticamente en un permiso a nivel schema
+
+<details><summary>Respuesta</summary>
+
+B. Cada consulta tiene que pasar todas las puertas; una sola puerta cerrada en el camino bloquea todo lo que hay detrás.
+
+</details>
+
+**37. El schema `orders` tiene 3 tablas y los analistas tienen SELECT a nivel schema. Un compañero agrega una 4.ª tabla con emails de clientes. Sin hacer nada más, ¿qué pasa con el acceso de los analistas a esa tabla?** (una correcta)
+
+- A. Nada: necesitan un permiso SELECT explícito sobre la tabla nueva
+- B. La pueden leer enseguida, porque el permiso a nivel schema alcanza a todas sus tablas, incluidas las nuevas
+- C. El acceso queda bloqueado hasta que el dueño del catálogo vuelva a aprobar el schema
+- D. Depende de si también se revocó USE CATALOG
+
+<details><summary>Respuesta</summary>
+
+B. Es el costo de los permisos a nivel schema: menos permisos, pero las tablas nuevas se comparten por defecto.
+
+</details>
+
+**38. ¿Por qué Databricks recomienda dar EXECUTE de a un modelo por vez en lugar de a nivel schema?** (una correcta)
+
+- A. EXECUTE no se puede dar a nivel schema
+- B. Un EXECUTE a nivel schema daría automáticamente acceso a todos los modelos que se agreguen después a ese schema
+- C. La inferencia de modelos necesita una jerarquía de catálogo distinta a la de las tablas
+- D. Los permisos por modelo son más rápidos al consultar
+
+<details><summary>Respuesta</summary>
+
+B. Es la misma lógica que con las tablas: una llave colgada en el schema alcanza a modelos que todavía no existen.
+
+</details>
+
 ## Volumes y gobierno de datos no estructurados (capítulo 9)
 
 Preguntas de las secciones "Check yourself" de la lección.
 
-**31. Un volume de reclamos tiene 40.000 PDFs, 1.000 de ellos historias clínicas. Los analistas necesitan los otros 39.000. ¿Qué hacés?** (una correcta)
+**39. Un volume de reclamos tiene 40.000 PDFs, 1.000 de ellos historias clínicas. Los analistas necesitan los otros 39.000. ¿Qué hacés?** (una correcta)
 
 - A. Dar READ VOLUME sobre todo el volume, porque 39.000 de 40.000 archivos se pueden compartir
 - B. Dar USE SCHEMA a los analistas para que naveguen lo que necesiten
@@ -442,7 +552,7 @@ C. Un permiso sobre un volume cubre todos sus archivos; no hay un candado más f
 
 </details>
 
-**32. Un compañero propone guardar los bytes de los PDFs en una columna binaria de la tabla claims_fields para tener todo en un lugar. ¿Cuál es el problema?** (una correcta)
+**40. Un compañero propone guardar los bytes de los PDFs en una columna binaria de la tabla claims_fields para tener todo en un lugar. ¿Cuál es el problema?** (una correcta)
 
 - A. Las columnas binarias no se pueden consultar con SELECT
 - B. Los documentos pasan a existir dos veces, los sensibles quedan detrás de un segundo candado fácil de olvidar, y las herramientas que abren archivos no pueden leer una fila por ruta
@@ -455,7 +565,7 @@ B. Las filas que consultás van en una tabla; los archivos que abrís van en un 
 
 </details>
 
-**33. Una revisión de seguridad pide saber cuáles de los 1.000 PDFs médicos abrió anoche la herramienta de un proveedor tras recibir una credencial temporal. ¿Qué te puede decir `system.access.audit`?** (una correcta)
+**41. Una revisión de seguridad pide saber cuáles de los 1.000 PDFs médicos abrió anoche la herramienta de un proveedor tras recibir una credencial temporal. ¿Qué te puede decir `system.access.audit`?** (una correcta)
 
 - A. Los nombres exactos de los archivos que abrió dentro del volume
 - B. Solo que se le entregó al proveedor una credencial temporal para el volume médico, no qué archivos leyó

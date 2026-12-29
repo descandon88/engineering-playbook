@@ -118,3 +118,7 @@ WHERE service_name = 'unityCatalog'
 ## Idea final
 
 Diseñá las habitaciones antes de repartir llaves: separá los archivos sensibles en su propio volume, da permisos por volume, etiquetá lo sensible y tené presente que el log de auditoría prueba el acceso a la habitación, no a cada archivo.
+
+## Relacionado
+
+- [Unity Catalog: gobierno de datos e IA](unity-catalog-governing-data-and-ai.es.md) (capítulo 8): el camino catálogo → schema → objeto y los permisos de uso en los que se apoyan los volumes.

@@ -426,11 +426,121 @@ B. A much larger shuffle read on one task means one key concentrates the data, s
 
 </details>
 
+Quiz questions (questions 4 and 5 of the quiz are not recorded yet):
+
+**31. In the lesson's analogy, why does the DataFrame code seem fast until you call `show()`?** (single choice)
+
+- A. Because the cluster is idle until `show()` wakes it up
+- B. Because transformations are lazy and only plan the work without touching data
+- C. Because `show()` compiles the PySpark code into Python first
+- D. Because Spark caches all data automatically before `show()`
+
+<details><summary>Answer</summary>
+
+B. Transformations only add lines to the ticket; the action fires it. D is backwards: before the action no row has been read, and caching is never automatic.
+
+</details>
+
+**32. Which lines in the example are transformations (not actions)?** (select all that apply)
+
+- A. Show the results
+- B. Filter to one country
+- C. Group by customer and count
+- D. Select two columns
+
+<details><summary>Answer</summary>
+
+B, C and D. `show` is the action. Note: `groupBy(...).count()` is a transformation (returns a DataFrame), but `df.count()` alone is an action (returns a number).
+
+</details>
+
+**33. What best describes a narrow transformation in the lesson's explanation?** (single choice)
+
+- A. A transformation that always completes faster than wide transformations
+- B. A transformation where each partition can be processed independently without moving rows
+- C. A transformation that reads only a subset of partitions from disk
+- D. A transformation that reduces the number of partitions
+
+<details><summary>Answer</summary>
+
+B. Narrow means no data exchange between partitions; `filter` and `select` still read every row. C describes partition pruning and D describes `coalesce`.
+
+</details>
+
+**34. In the Spark UI, how does a shuffle show up and how are stages related to it?** (select all that apply)
+
+- A. The groupBy in the example is exactly where the job splits into stages
+- B. Stages are only created by actions, not by shuffles
+- C. Each stage ends at a shuffle, and a new stage starts after it
+- D. A shuffle appears as an "exchange" in the plan and splits the job into stages
+
+<details><summary>Answer</summary>
+
+A, C and D. An action creates a job; shuffles split the job into stages; each stage is split into tasks, one per partition.
+
+</details>
+
+**35. What symptom in the Spark UI indicates skew during a wide step like a join?** (single choice)
+
+- A. All tasks are equally long with similar shuffle read sizes
+- B. One task is much longer than the others and has a much larger shuffle read
+- C. The stage has no shuffle read at all
+- D. The number of tasks is always exactly 200
+
+<details><summary>Answer</summary>
+
+B. One key concentrates the rows, so one task does most of the work and the stage waits for it.
+
+</details>
+
+## Unity Catalog: governing data and AI (chapter 8)
+
+Questions from the lesson's "Check yourself" sections.
+
+**36. `GRANT SELECT ON TABLE sales.orders.invoices TO analysts` exists, but queries still fail. You then run `REVOKE USE CATALOG ON CATALOG sales FROM analysts`. What happens to the SELECT grant on invoices?** (single choice)
+
+- A. It starts working immediately, since USE CATALOG is unrelated to SELECT
+- B. It becomes irrelevant: analysts can no longer reach any table in sales, including invoices, regardless of the SELECT grant
+- C. It only affects new tables created after the revoke
+- D. It upgrades automatically to a schema-level grant
+
+<details><summary>Answer</summary>
+
+B. Every request must pass every door; one shut door on the path blocks everything below it.
+
+</details>
+
+**37. Schema `orders` has 3 tables and analysts have a schema-level SELECT grant. A teammate adds a 4th table with customer emails. With no further action, what happens to analysts' access to it?** (single choice)
+
+- A. Nothing: they need an explicit new SELECT grant on the new table
+- B. They can read it immediately, because the schema-level grant reaches every table in it, including new ones
+- C. Access is blocked until the catalog owner re-approves the schema
+- D. It depends on whether USE CATALOG was also revoked
+
+<details><summary>Answer</summary>
+
+B. That is the trade-off of schema-level grants: fewer grants, but new tables are shared by default.
+
+</details>
+
+**38. Why does Databricks recommend granting EXECUTE one model at a time instead of at the schema level?** (single choice)
+
+- A. EXECUTE grants are not supported at the schema level at all
+- B. A schema-level EXECUTE grant would automatically hand over access to every future model added to that schema
+- C. Model inference requires a different catalog hierarchy than tables
+- D. Per-model grants run faster at query time
+
+<details><summary>Answer</summary>
+
+B. Same logic as narrow table grants: a key hung at the schema reaches models that don't exist yet.
+
+</details>
+
 ## Volumes and unstructured data governance (chapter 9)
 
 Questions from the lesson's "Check yourself" sections.
 
-**31. A claims volume has 40,000 PDFs, 1,000 of them medical records. Analysts need the other 39,000. What should you do?** (single choice)
+**39. A claims volume has 40,000 PDFs, 1,000 of them medical records. Analysts need the other 39,000. What should you do?** (single choice)
 
 - A. Grant READ VOLUME on the whole volume, since 39,000 of 40,000 files are fine to share
 - B. Grant USE SCHEMA to analysts so they can browse everything they need
@@ -443,7 +553,7 @@ C. A volume grant covers every file inside it; there is no finer lock. The fix i
 
 </details>
 
-**32. A teammate proposes storing the raw PDF bytes in a binary column of the claims_fields table so everything lives in one place. What's the problem?** (single choice)
+**40. A teammate proposes storing the raw PDF bytes in a binary column of the claims_fields table so everything lives in one place. What's the problem?** (single choice)
 
 - A. Binary columns can't be queried with SELECT at all
 - B. The documents now exist twice, the sensitive ones sit behind a second, easy-to-forget lock, and file-opening tools can't read a row by path
@@ -456,7 +566,7 @@ B. Rows you query go in a table; files you open go in a volume.
 
 </details>
 
-**33. A security review asks which of the 1,000 medical PDFs a vendor's tool opened last night after receiving a temporary credential. What can `system.access.audit` tell you?** (single choice)
+**41. A security review asks which of the 1,000 medical PDFs a vendor's tool opened last night after receiving a temporary credential. What can `system.access.audit` tell you?** (single choice)
 
 - A. The exact filenames the vendor's tool opened inside the volume
 - B. Only that a temporary credential to the medical volume was issued to the vendor, not which files were read
