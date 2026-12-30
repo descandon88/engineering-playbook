@@ -73,3 +73,7 @@ A warehouse is enough only when the data is structured, the schema rarely change
 | Integrating many sources (web, app, store) | Requires external ETL and copies | Yes, with ETL or streaming on one copy |
 
 Rule: warehouse = a simple, stable BI case. Lakehouse = many data types, many workloads and many teams on a single copy.
+
+## Related
+
+- [Medallion architecture: bronze, silver, gold](../patterns/medallion-architecture.md) (chapter 10): how ETL organizes the data in layers on top of the lakehouse.

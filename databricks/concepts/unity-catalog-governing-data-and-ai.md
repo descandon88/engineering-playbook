@@ -66,6 +66,30 @@ With three tables in `orders`, you can grant table by table or on the schema:
 | A fourth table is added | You must write a new grant | Readable the instant it exists |
 | Risk | Repetitive, but nothing is shared by surprise | A new sensitive table (e.g. customer emails) is shared before anyone reviews it |
 
+```mermaid
+flowchart TB
+    subgraph TBL["Table by table: SELECT on each table"]
+        direction TB
+        S1["Schema orders"] --> A1["invoices: shared"]
+        S1 --> A2["table2: shared"]
+        S1 --> A3["table3: shared"]
+        S1 --> A4["customer_emails (new)<br/>no grant yet: not shared"]
+    end
+    subgraph SCH["On the schema: SELECT ON SCHEMA orders"]
+        direction TB
+        S2["Schema orders"] --> B1["invoices: shared"]
+        S2 --> B2["table2: shared"]
+        S2 --> B3["table3: shared"]
+        S2 --> B4["customer_emails (new)<br/>shared automatically"]
+    end
+    classDef safe fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+    classDef risk fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+    class A4 safe
+    class B4 risk
+```
+
+*A schema-level grant also reaches tables created later, such as a new table with customer emails.*
+
 ```sql
 -- on the schema: reaches every current and future table in it
 GRANT SELECT ON SCHEMA sales.orders TO analysts;

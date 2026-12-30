@@ -66,6 +66,30 @@ Con tres tablas en `orders`, podés dar permisos tabla por tabla o sobre el sche
 | Se agrega una cuarta tabla | Hay que escribir un permiso nuevo | Se puede leer desde el momento en que existe |
 | Riesgo | Repetitivo, pero nada se comparte por sorpresa | Una tabla nueva sensible (ej. emails de clientes) se comparte antes de que alguien la revise |
 
+```mermaid
+flowchart TB
+    subgraph TBL["Tabla por tabla: SELECT sobre cada tabla"]
+        direction TB
+        S1["Schema orders"] --> A1["invoices: compartida"]
+        S1 --> A2["table2: compartida"]
+        S1 --> A3["table3: compartida"]
+        S1 --> A4["customer_emails (nueva)<br/>sin permiso aún: no compartida"]
+    end
+    subgraph SCH["Sobre el schema: SELECT ON SCHEMA orders"]
+        direction TB
+        S2["Schema orders"] --> B1["invoices: compartida"]
+        S2 --> B2["table2: compartida"]
+        S2 --> B3["table3: compartida"]
+        S2 --> B4["customer_emails (nueva)<br/>compartida automáticamente"]
+    end
+    classDef safe fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+    classDef risk fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+    class A4 safe
+    class B4 risk
+```
+
+*Un permiso a nivel schema también alcanza a las tablas que se crean después, como una tabla nueva con emails de clientes.*
+
 ```sql
 -- sobre el schema: alcanza a todas las tablas actuales y futuras
 GRANT SELECT ON SCHEMA sales.orders TO analysts;

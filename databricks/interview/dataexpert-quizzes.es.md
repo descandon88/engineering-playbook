@@ -535,11 +535,107 @@ B. Es la misma lógica que con las tablas: una llave colgada en el schema alcanz
 
 </details>
 
+Preguntas del quiz:
+
+**39. En el escenario del lunes a las 9, ¿por qué fallaban las consultas de los analistas si tenían SELECT sobre `sales.orders.invoices`?** (una correcta)
+
+- A. Unity Catalog no permite que grupos como analysts consulten tablas
+- B. También necesitaban USE CATALOG sobre el catálogo sales y USE SCHEMA sobre el schema orders
+- C. El SELECT sobre la tabla vence automáticamente el lunes a las 9
+- D. SELECT tiene que darse a nivel catálogo, no a nivel tabla
+
+<details><summary>Respuesta</summary>
+
+B. La llave de la habitación era real, pero las puertas del hall y del piso estaban cerradas. Dar permisos a grupos es la práctica recomendada.
+
+</details>
+
+**40. ¿Qué permisos hacen falta para que el grupo analysts pueda consultar `sales.orders.invoices`?** (varias correctas)
+
+- A. USE SCHEMA sobre todos los schemas de todos los catálogos
+- B. SELECT sobre la tabla invoices
+- C. EXECUTE sobre la tabla invoices
+- D. USE CATALOG sobre el catálogo sales
+- E. USE SCHEMA sobre el schema orders
+
+<details><summary>Respuesta</summary>
+
+B, D y E. A rompe el mínimo privilegio; C es el permiso de funciones y modelos, no de tablas.
+
+</details>
+
+**41. ¿Qué pasa si revocás USE CATALOG sobre el catálogo sales al grupo analysts?** (una correcta)
+
+- A. Solo la tabla invoices queda inaccesible; las demás no cambian
+- B. Todas las tablas de sales quedan inaccesibles para los analistas, sin importar los SELECT a nivel tabla
+- C. Pierden el SELECT sobre invoices pero pueden seguir consultando las demás tablas de sales
+- D. No cambia nada, porque USE CATALOG no afecta el acceso si ya hay SELECT
+
+<details><summary>Respuesta</summary>
+
+B. Una sola puerta cerrada bloquea todo lo que hay detrás. En la práctica sirve para cortar rápido el acceso de un grupo.
+
+</details>
+
+**42. ¿Cuál es una diferencia clave entre dar SELECT tabla por tabla y darlo sobre el schema?** (una correcta)
+
+- A. El SELECT a nivel schema aplica a una tabla por vez
+- B. El SELECT a nivel tabla también da USE CATALOG y USE SCHEMA sobre los padres
+- C. El SELECT a nivel tabla se propaga automáticamente al nivel schema
+- D. Un SELECT a nivel schema se aplica automáticamente a todas las tablas actuales y futuras de ese schema
+
+<details><summary>Respuesta</summary>
+
+D. Los permisos se heredan hacia abajo, nunca hacia arriba, y alcanzan a objetos que todavía no existen.
+
+</details>
+
+**43. ¿Qué afirmaciones describen el trade-off entre permisos amplios y estrechos?** (varias correctas)
+
+- A. Los estrechos requieren más permisos repetidos, pero reducen el riesgo de compartir tablas nuevas sin querer
+- B. Ninguno es correcto o incorrecto en sí; depende de si las tablas nuevas se deben compartir por defecto
+- C. Los amplios son más fáciles de manejar, pero pueden exponer tablas nuevas que no querías compartir
+- D. Los amplios disparan un proceso de revisión antes de aplicarse a tablas nuevas
+- E. Los estrechos se convierten en amplios cuando se agregan tablas nuevas
+
+<details><summary>Respuesta</summary>
+
+A, B y C: las dos caras del trade-off más la conclusión. No hay revisión automática, y los permisos nunca cambian de nivel solos.
+
+</details>
+
+**44. Según la transcripción, ¿qué tipos de objetos gobierna Unity Catalog con el mismo modelo de puertas y llaves que las tablas?** (varias correctas)
+
+- A. Schemas
+- B. Modelos registrados
+- C. Catálogos
+- D. Dashboards
+- E. Funciones
+
+<details><summary>Respuesta</summary>
+
+A confirmar. "Modelos registrados + funciones" salió incorrecta, así que lo más probable es A, B, C y E (todo menos dashboards): catálogos y schemas son las puertas del mismo modelo, y funciones y modelos son habitaciones como las tablas. Los dashboards viven en el workspace, no en Unity Catalog.
+
+</details>
+
+**45. Según la lección, ¿cómo conviene dar EXECUTE sobre modelos y funciones, y por qué?** (una correcta)
+
+- A. Dar EXECUTE sobre cada función o modelo por separado, para no exponer sin querer los que se agreguen después
+- B. Dar EXECUTE a nivel catálogo para que el mismo permiso sirva en todos los schemas
+- C. No usar EXECUTE; alcanza con SELECT para modelos y funciones
+- D. Dar EXECUTE a nivel schema para que todos los modelos actuales y futuros estén siempre disponibles
+
+<details><summary>Respuesta</summary>
+
+A. D presenta el riesgo como si fuera una ventaja; SELECT es para tablas.
+
+</details>
+
 ## Volumes y gobierno de datos no estructurados (capítulo 9)
 
 Preguntas de las secciones "Check yourself" de la lección.
 
-**39. Un volume de reclamos tiene 40.000 PDFs, 1.000 de ellos historias clínicas. Los analistas necesitan los otros 39.000. ¿Qué hacés?** (una correcta)
+**46. Un volume de reclamos tiene 40.000 PDFs, 1.000 de ellos historias clínicas. Los analistas necesitan los otros 39.000. ¿Qué hacés?** (una correcta)
 
 - A. Dar READ VOLUME sobre todo el volume, porque 39.000 de 40.000 archivos se pueden compartir
 - B. Dar USE SCHEMA a los analistas para que naveguen lo que necesiten
@@ -552,7 +648,7 @@ C. Un permiso sobre un volume cubre todos sus archivos; no hay un candado más f
 
 </details>
 
-**40. Un compañero propone guardar los bytes de los PDFs en una columna binaria de la tabla claims_fields para tener todo en un lugar. ¿Cuál es el problema?** (una correcta)
+**47. Un compañero propone guardar los bytes de los PDFs en una columna binaria de la tabla claims_fields para tener todo en un lugar. ¿Cuál es el problema?** (una correcta)
 
 - A. Las columnas binarias no se pueden consultar con SELECT
 - B. Los documentos pasan a existir dos veces, los sensibles quedan detrás de un segundo candado fácil de olvidar, y las herramientas que abren archivos no pueden leer una fila por ruta
@@ -565,7 +661,7 @@ B. Las filas que consultás van en una tabla; los archivos que abrís van en un 
 
 </details>
 
-**41. Una revisión de seguridad pide saber cuáles de los 1.000 PDFs médicos abrió anoche la herramienta de un proveedor tras recibir una credencial temporal. ¿Qué te puede decir `system.access.audit`?** (una correcta)
+**48. Una revisión de seguridad pide saber cuáles de los 1.000 PDFs médicos abrió anoche la herramienta de un proveedor tras recibir una credencial temporal. ¿Qué te puede decir `system.access.audit`?** (una correcta)
 
 - A. Los nombres exactos de los archivos que abrió dentro del volume
 - B. Solo que se le entregó al proveedor una credencial temporal para el volume médico, no qué archivos leyó
@@ -575,5 +671,91 @@ B. Las filas que consultás van en una tabla; los archivos que abrís van en un 
 <details><summary>Respuesta</summary>
 
 B. El log de auditoría es a nivel volume: prueba a quién se le entregó una llave, no qué archivos se abrieron.
+
+</details>
+
+Preguntas del quiz (por ahora solo están registradas la 1 y la 2):
+
+**49. ¿Cuál es el propósito principal de un volume de Unity Catalog para archivos no estructurados como PDFs?** (una correcta)
+
+- A. Mueve físicamente todos los archivos al almacenamiento administrado por Unity Catalog
+- B. Funciona como una puerta gobernada hacia los archivos, que controla el acceso y la visibilidad a través de Unity Catalog
+- C. Convierte los archivos no estructurados en filas de una tabla para consultarlos con SQL
+- D. Clasifica automáticamente cada archivo por nivel de sensibilidad sin usar tags
+
+<details><summary>Respuesta</summary>
+
+B. Los bytes nunca se mueven a Unity Catalog; extraer filas es trabajo de un pipeline; la clasificación sale de los tags que ponés vos.
+
+</details>
+
+**50. ¿Qué afirmaciones describen correctamente los volumes managed y external?** (varias correctas)
+
+- A. En un volume external, cualquiera con permisos directos sobre el bucket puede saltarse los permisos de Unity Catalog, salvo que cierres esa "ventana trasera"
+- B. Un volume external apunta a un bucket existente que sigue necesitando sus propios controles de acceso en la nube
+- C. En un volume managed, el bucket queda totalmente oculto y no se puede acceder por ningún otro camino
+- D. Un volume managed envía cada lectura a través de Unity Catalog y deja los bytes en tu almacenamiento en la nube
+
+<details><summary>Respuesta</summary>
+
+A, B y D. C es una afirmación absoluta que la lección no hace: los bytes siguen en tu almacenamiento en la nube.
+
+</details>
+
+## Arquitectura medallion: bronze, silver, gold (capítulo 10)
+
+Preguntas de las secciones "Check yourself" de la lección.
+
+**51. Llega un evento de orden con un timestamp mal formado. ¿Qué debería hacer el paso de ingesta a bronze?** (una correcta)
+
+- A. Descartarlo enseguida para que no corrompa las tablas siguientes
+- B. Insertarlo en bronze sin modificar, exactamente como llegó
+- C. Corregir el timestamp antes de guardarlo y después escribirlo en bronze
+- D. Retenerlo en memoria hasta que silver lo pueda validar
+
+<details><summary>Respuesta</summary>
+
+B. Bronze guarda todo tal como llegó; rechazar una fila acá la pierde para siempre. Corregirla es trabajo de silver.
+
+</details>
+
+**52. Una regla de deduplicación de silver descartó por error 1.200 filas válidas durante una semana. ¿Cuál es la solución?** (una correcta)
+
+- A. Volver a cargar a mano las filas faltantes en silver desde el reporte de finanzas
+- B. Reprocesar la semana afectada desde bronze con la regla de silver corregida
+- C. Agregar las filas faltantes directamente en la tabla gold
+- D. Reconstruir bronze a partir de los totales de la tabla gold
+
+<details><summary>Respuesta</summary>
+
+B. Cada capa se reconstruye desde la anterior; bronze todavía tiene todos los eventos de esa semana.
+
+</details>
+
+**53. Tenés una tabla gold diaria de ingresos por región. Ahora detección de fraude necesita las órdenes en segundos. ¿Qué conviene hacer?** (una correcta)
+
+- A. Hacer que la tabla gold existente se actualice cada pocos segundos
+- B. Crear una tabla gold aparte, alimentada desde silver a medida que llegan las órdenes
+- C. Que detección de fraude consulte silver directamente y se saltee gold
+- D. Agregar una columna de marca de fraude a la tabla bronze
+
+<details><summary>Respuesta</summary>
+
+B. Una necesidad nueva con su propio ritmo se gana su propia tabla gold. Bronze nunca se modifica.
+
+</details>
+
+Preguntas del quiz (por ahora solo está registrada la 6):
+
+**54. ¿Por qué un equipo agregaría tablas extra, como una de cuarentena o una gold para fraude, además de las tres capas básicas?** (varias correctas)
+
+- A. Porque las expectations de Delta Live Tables pueden mover automáticamente las filas en cuarentena a bronze
+- B. Porque el patrón medallion exige estrictamente más de tres capas
+- C. Porque algunos casos (como el chequeo de fraude) tienen necesidades de tiempo o comportamiento que las tablas gold existentes no cubren
+- D. Porque cada paso agregado tiene un trabajo propio que las tablas existentes no pueden hacer
+
+<details><summary>Respuesta</summary>
+
+C y D. Las expectations pueden advertir, descartar o fallar, pero no mover filas; tres capas es lo común, no una regla.
 
 </details>

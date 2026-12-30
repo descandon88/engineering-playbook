@@ -536,11 +536,107 @@ B. Same logic as narrow table grants: a key hung at the schema reaches models th
 
 </details>
 
+Quiz questions:
+
+**39. In the Monday 9 a.m. failure scenario, why did the analysts' queries fail even though they had SELECT on `sales.orders.invoices`?** (single choice)
+
+- A. Unity Catalog does not allow groups like analysts to query tables
+- B. They also needed USE CATALOG on the sales catalog and USE SCHEMA on the orders schema
+- C. The SELECT grant on the table automatically expires on Monday at 9
+- D. SELECT must be granted at the catalog level, not the table level
+
+<details><summary>Answer</summary>
+
+B. The room's key was real, but the lobby and floor doors were shut. Granting to groups is the recommended practice.
+
+</details>
+
+**40. Which grants are required so the analysts group can query `sales.orders.invoices`?** (select all that apply)
+
+- A. USE SCHEMA on all schemas in all catalogs
+- B. SELECT on table invoices
+- C. EXECUTE on table invoices
+- D. USE CATALOG on catalog sales
+- E. USE SCHEMA on schema orders
+
+<details><summary>Answer</summary>
+
+B, D and E. A breaks least privilege; C is the privilege for functions and models, not tables.
+
+</details>
+
+**41. What happens if you revoke USE CATALOG on the catalog sales from the analysts group?** (single choice)
+
+- A. Only the invoices table becomes inaccessible; other tables are unaffected
+- B. All tables in sales become inaccessible to analysts, regardless of table-level SELECT grants
+- C. Analysts lose SELECT on invoices but can still query other tables in sales
+- D. Nothing changes, because USE CATALOG doesn't affect access once SELECT is granted
+
+<details><summary>Answer</summary>
+
+B. One shut door blocks everything below it. Useful in practice to cut a group's access quickly.
+
+</details>
+
+**42. What is a key difference between granting SELECT on each table vs. on the schema?** (single choice)
+
+- A. Schema-level SELECT grants only apply to one table at a time
+- B. Table-level SELECT grants also give USE CATALOG and USE SCHEMA on the parents
+- C. Table-level SELECT grants automatically propagate to the schema level
+- D. A schema-level SELECT grant automatically applies to all current and future tables in that schema
+
+<details><summary>Answer</summary>
+
+D. Grants are inherited downwards, never upwards, and they reach objects that don't exist yet.
+
+</details>
+
+**43. Which statements describe the trade-offs between broad and narrow grants?** (select all that apply)
+
+- A. Narrow grants require more repeated grants but reduce the risk of unintentionally sharing new tables
+- B. Neither is inherently right or wrong; the choice depends on whether new tables should be shared by default
+- C. Broad grants are cheaper to manage but may expose new tables you did not intend to share
+- D. Broad grants automatically trigger a review process before applying to new tables
+- E. Narrow grants automatically upgrade to broad grants when new tables are added
+
+<details><summary>Answer</summary>
+
+A, B and C: the two sides of the trade-off plus the conclusion. No review happens automatically, and grants never change level on their own.
+
+</details>
+
+**44. According to the transcript, which types of objects are governed by Unity Catalog with the same doors-and-keys model as tables?** (select all that apply)
+
+- A. Schemas
+- B. Registered models
+- C. Catalogs
+- D. Dashboards
+- E. Functions
+
+<details><summary>Answer</summary>
+
+To be confirmed. "Registered models + functions" was marked incorrect, so the expected answer is most likely A, B, C and E (everything except dashboards): catalogs and schemas are the doors of the same model, and functions and models are rooms like tables. Dashboards live in the workspace, not in Unity Catalog.
+
+</details>
+
+**45. According to the lesson, how should you grant EXECUTE on models and functions, and why?** (single choice)
+
+- A. Grant EXECUTE on each function or model individually to avoid unintentionally exposing future ones
+- B. Grant EXECUTE at the catalog level so the same permission works across all schemas
+- C. Do not use EXECUTE; SELECT is sufficient for models and functions
+- D. Grant EXECUTE at the schema level so all current and future models are always usable
+
+<details><summary>Answer</summary>
+
+A. D presents the risk as if it were an advantage; SELECT is for tables.
+
+</details>
+
 ## Volumes and unstructured data governance (chapter 9)
 
 Questions from the lesson's "Check yourself" sections.
 
-**39. A claims volume has 40,000 PDFs, 1,000 of them medical records. Analysts need the other 39,000. What should you do?** (single choice)
+**46. A claims volume has 40,000 PDFs, 1,000 of them medical records. Analysts need the other 39,000. What should you do?** (single choice)
 
 - A. Grant READ VOLUME on the whole volume, since 39,000 of 40,000 files are fine to share
 - B. Grant USE SCHEMA to analysts so they can browse everything they need
@@ -553,7 +649,7 @@ C. A volume grant covers every file inside it; there is no finer lock. The fix i
 
 </details>
 
-**40. A teammate proposes storing the raw PDF bytes in a binary column of the claims_fields table so everything lives in one place. What's the problem?** (single choice)
+**47. A teammate proposes storing the raw PDF bytes in a binary column of the claims_fields table so everything lives in one place. What's the problem?** (single choice)
 
 - A. Binary columns can't be queried with SELECT at all
 - B. The documents now exist twice, the sensitive ones sit behind a second, easy-to-forget lock, and file-opening tools can't read a row by path
@@ -566,7 +662,7 @@ B. Rows you query go in a table; files you open go in a volume.
 
 </details>
 
-**41. A security review asks which of the 1,000 medical PDFs a vendor's tool opened last night after receiving a temporary credential. What can `system.access.audit` tell you?** (single choice)
+**48. A security review asks which of the 1,000 medical PDFs a vendor's tool opened last night after receiving a temporary credential. What can `system.access.audit` tell you?** (single choice)
 
 - A. The exact filenames the vendor's tool opened inside the volume
 - B. Only that a temporary credential to the medical volume was issued to the vendor, not which files were read
@@ -576,5 +672,91 @@ B. Rows you query go in a table; files you open go in a volume.
 <details><summary>Answer</summary>
 
 B. The audit log is volume-level: it proves who was handed a key, not which files were opened.
+
+</details>
+
+Quiz questions (only questions 1 and 2 recorded so far):
+
+**49. What is the main purpose of a Unity Catalog volume for unstructured files like PDFs?** (single choice)
+
+- A. It physically moves all files into Unity Catalog-managed storage
+- B. It acts as a governed doorway to files, controlling access and visibility through Unity Catalog
+- C. It converts unstructured files into table rows for SQL querying
+- D. It automatically classifies every file by sensitivity level without tags
+
+<details><summary>Answer</summary>
+
+B. Bytes never move into Unity Catalog; extracting rows is a pipeline's job; classification comes from tags you set.
+
+</details>
+
+**50. Which statements correctly describe managed and external volumes?** (select all that apply)
+
+- A. For an external volume, anyone with direct cloud permissions on the bucket can bypass the volume's Unity Catalog grants unless you close that "back window"
+- B. An external volume points at an existing bucket that still needs its own cloud-level access controls
+- C. In a managed volume, the underlying cloud bucket is fully hidden and cannot be accessed by any other path
+- D. A managed volume routes every read through Unity Catalog while leaving bytes in your cloud storage
+
+<details><summary>Answer</summary>
+
+A, B and D. C is an absolute claim the lesson doesn't make: the bytes stay in your cloud storage.
+
+</details>
+
+## Medallion architecture: bronze, silver, gold (chapter 10)
+
+Questions from the lesson's "Check yourself" sections.
+
+**51. A new order event has a malformed timestamp. What should the bronze ingestion step do with it?** (single choice)
+
+- A. Drop it immediately so it doesn't corrupt downstream tables
+- B. Insert it into bronze unmodified, exactly as it arrived
+- C. Fix the timestamp before storing it, then write it to bronze
+- D. Hold it in memory until silver can validate it
+
+<details><summary>Answer</summary>
+
+B. Bronze keeps everything as it arrived; refusing a row here loses it for good. Fixing it is silver's job.
+
+</details>
+
+**52. A silver deduplication rule wrongly dropped 1,200 valid rows for a week. What's the fix?** (single choice)
+
+- A. Manually re-enter the missing rows into silver from the finance report
+- B. Replay the affected week from bronze through the corrected silver rule
+- C. Add the missing rows directly to the gold table
+- D. Rebuild bronze from the gold table's totals
+
+<details><summary>Answer</summary>
+
+B. Each layer is rebuilt from the one before it; bronze still holds every event of that week.
+
+</details>
+
+**53. You have a daily revenue-by-region gold table. Fraud detection now needs order data within seconds. What's the right move?** (single choice)
+
+- A. Make the existing gold table refresh every few seconds instead of daily
+- B. Build a separate gold table fed from silver as orders land
+- C. Have fraud detection query silver directly and skip gold entirely
+- D. Add a fraud flag column to the bronze table
+
+<details><summary>Answer</summary>
+
+B. A new need with its own clock earns its own gold table. Never modify bronze.
+
+</details>
+
+Quiz questions (only question 6 recorded so far):
+
+**54. Why might a team add extra tables like a quarantine table or a fraud-check gold table beyond the basic three layers?** (select all that apply)
+
+- A. Because Delta Live Tables expectations can automatically move quarantined rows into bronze
+- B. Because the medallion pattern strictly requires more than three layers
+- C. Because some use cases (like fraud checks) have timing or behavior needs not met by existing gold tables
+- D. Because each added step has a distinct job that existing tables cannot fulfill
+
+<details><summary>Answer</summary>
+
+C and D. Expectations can warn, drop or fail, but not move rows; three layers is common, not a rule.
 
 </details>

@@ -73,3 +73,7 @@ Un warehouse solo alcanza cuando los datos son estructurados, el schema casi no 
 | Integrar muchas fuentes (web, app, tienda) | Requiere ETL externo y copias | Sí, con ETL o streaming sobre una copia |
 
 Regla: warehouse = un caso de BI simple y estable. Lakehouse = varios tipos de datos, varias cargas y varios equipos sobre una sola copia.
+
+## Relacionado
+
+- [Arquitectura medallion: bronze, silver, gold](../patterns/medallion-architecture.es.md) (capítulo 10): cómo el ETL organiza los datos en capas sobre el lakehouse.
